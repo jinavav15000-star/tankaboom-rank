@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>탱크어붐 랭킹</title>
+<meta name="description" content="Tank-a-Boom 유저 트로피 랭킹과 클럽 랭킹. 매시간 갱신.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="탱크어붐 유저·클럽 랭킹">
+<meta property="og:description" content="트로피 순 유저 랭킹과 클럽 랭킹을 한 페이지에서. 이름 검색, 한국어 클럽 모아 보기, 매시간 갱신.">
+<meta name="theme-color" content="#f5a524">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f5a524'/><path d='M18 44h28l-3-10H21zM24 34l2-8h12l2 8M32 26V16' stroke='%23161a22' stroke-width='5' fill='none' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --ink:#151922; --sub:#5f6776; --line:#e3e6eb; --soft:#eef0f3;
+  --accent:#e08c00; --accent-ink:#151922; --accent-bg:#fff4dc;
+  --gold:#d9a400; --silver:#8d98a7; --bronze:#b8733d;
+  --ko:#2f6fde;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1218; --panel:#171b23; --ink:#e9ecf1; --sub:#9aa3b2; --line:#272d38; --soft:#1f2430;
+    --accent:#f5a524; --accent-ink:#151922; --accent-bg:#2b2416;
+    --gold:#f2c230; --silver:#b4bfcd; --bronze:#d38b52; --ko:#6c9cff;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+header{padding:22px 0 14px}
+h1{margin:0;font-size:22px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);display:inline-block}
+.meta{margin-top:4px;color:var(--sub);font-size:13px}
+.meta b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:12px;margin:6px 0 12px}
+.tab{flex:1;border:0;background:none;color:var(--sub);font:inherit;font-weight:600;padding:9px 0;border-radius:9px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tab small{font-weight:500;color:var(--sub);margin-left:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.search{flex:1 1 220px;position:relative}
+.search input{width:100%;font:inherit;font-size:16px;padding:10px 36px 10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.search button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--sub);font-size:18px;cursor:pointer;padding:4px 6px;display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.filter{display:none;align-items:center;gap:8px;background:var(--accent-bg);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+.filter b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter button{margin-left:auto;flex:none;border:0;background:none;color:var(--sub);font:inherit;cursor:pointer;text-decoration:underline}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.rk{font-weight:700;font-variant-numeric:tabular-nums;color:var(--sub);text-align:center}
+.rk.r1,.rk.r2,.rk.r3{color:#fff;border-radius:8px;padding:3px 0}
+.rk.r1{background:var(--gold)} .rk.r2{background:var(--silver)} .rk.r3{background:var(--bronze)}
+.nm{min-width:0}
+.nm .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm .c{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm .c a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--sub);cursor:pointer}
+.val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.val small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.lang{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--sub);margin-left:6px;vertical-align:1px}
+.lang.ko{background:var(--ko);color:#fff}
+.club{cursor:pointer}
+.club:hover,.club:focus-visible{background:var(--soft);outline:0}
+.members{grid-column:1/-1;margin:4px 0 2px 62px;font-size:13px;color:var(--sub)}
+.members ol{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+.members li{display:flex;justify-content:space-between;gap:10px;color:var(--ink)}
+.members li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.members li em{font-style:normal;color:var(--sub);margin-right:6px;font-variant-numeric:tabular-nums}
+.more{display:block;width:100%;margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.empty{padding:28px 14px;text-align:center;color:var(--sub)}
+.count{font-size:13px;color:var(--sub);margin:0 2px 8px}
+footer{margin-top:22px;color:var(--sub);font-size:12.5px;line-height:1.6}
+footer p{margin:4px 0}
+@media (max-width:420px){
+  .row{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:9px 12px}
+  .members{margin-left:48px}
+  h1{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="dot"></span>탱크어붐 랭킹</h1>
+    <div class="meta" id="meta">불러오는 중…</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-users" aria-selected="true">유저 <small id="n-users"></small></button>
+    <button class="tab" role="tab" id="t-clubs" aria-selected="false">클럽 <small id="n-clubs"></small></button>
+  </div>
+
+  <div class="tools">
+    <div class="search">
+      <input id="q" type="search" placeholder="이름 검색" autocomplete="off" enterkeyhint="search">
+      <button id="qx" aria-label="검색어 지우기">×</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="filter" id="filter"><span>클럽</span><b id="fname"></b><button id="fx">전체 보기</button></div>
+
+  <div class="count" id="count"></div>
+  <div class="list" id="list"><div class="empty">불러오는 중…</div></div>
+  <button class="more" id="more" hidden>더 보기</button>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const LANG = {ko:'한국어',en:'영어',ru:'러시아어',es:'스페인어',fr:'프랑스어',de:'독일어',tr:'튀르키예어',
+  'zh-Hant':'중국어(번체)','zh-Hans':'중국어(간체)',ja:'일본어',it:'이탈리아어',pt:'포르투갈어','pt-BR':'포르투갈어',
+  pl:'폴란드어',uk:'우크라이나어',th:'태국어',vi:'베트남어',id:'인도네시아어',ar:'아랍어'};
+const PAGE = 100;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ko-KR');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D = null, view = 'users', shown = PAGE, club = -1, chip = 'all', open = new Set();
+
+function store(k, v){ try{ v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v) }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
+
+function clubName(u){ return u[3] >= 0 ? D.clubs[u[3]][1] : (u[4] || '') }
+function langTag(code){
+  if (!code) return '';
+  return `<span class="lang${code === 'ko' ? ' ko' : ''}">${esc(LANG[code] || code)}</span>`;
+}
+
+function chipsFor(){
+  if (view === 'users') return [['all','전체'],['ko','한국어 클럽'],['noclub','클럽 없음']];
+  const c = {}; D.clubs.forEach(x => { if (x[4]) c[x[4]] = (c[x[4]] || 0) + 1 });
+  const langs = Object.keys(c).sort((a, b) => (b === 'ko') - (a === 'ko') || c[b] - c[a]).slice(0, 9);
+  return [['all','전체'], ...langs.map(l => [l, LANG[l] || l])];
+}
+
+function renderChips(){
+  $('chips').innerHTML = chipsFor().map(([k, t]) =>
+    `<button class="chip" data-k="${esc(k)}" aria-pressed="${k === chip}">${esc(t)}</button>`).join('');
+}
+
+function rows(){
+  const q = $('q').value.trim().toLowerCase();
+  if (view === 'users'){
+    return D.users.filter(u =>
+      (club < 0 || u[3] === club) &&
+      (chip === 'all' || (chip === 'ko' ? u[3] >= 0 && D.clubs[u[3]][4] === 'ko' : !clubName(u))) &&
+      (!q || u[1].toLowerCase().includes(q) || clubName(u).toLowerCase().includes(q)));
+  }
+  return D.clubs.map((c, i) => [c, i]).filter(([c]) =>
+    (chip === 'all' || c[4] === chip) && (!q || c[1].toLowerCase().includes(q)));
+}
+
+function rk(r){ return `<div class="rk${r <= 3 ? ' r' + r : ''}">${r}</div>` }
+
+function membersOf(i){
+  const m = D.users.filter(u => u[3] === i);
+  if (!m.length) return `<div class="members">랭킹(트로피 ${fmt(D.min_trophy)} 이상)에 든 멤버가 없습니다.</div>`;
+  return `<div class="members">랭킹에 든 멤버 ${m.length}명<ol>${m.slice(0, 30).map(u =>
+    `<li><span><em>${u[0]}위</em>${esc(u[1])}</span><span>${fmt(u[2])}</span></li>`).join('')}</ol>${
+    m.length > 30 ? `<a data-club="${i}" style="cursor:pointer;text-decoration:underline">전체 ${m.length}명 보기</a>` : ''}</div>`;
+}
+
+function render(){
+  const list = rows();
+  const part = list.slice(0, shown);
+  $('count').textContent = ($('q').value.trim() || club >= 0 || chip !== 'all')
+    ? `${fmt(list.length)}${view === 'users' ? '명' : '개'} 찾음` : '';
+  let h = '';
+  if (view === 'users'){
+    h = part.map(u => {
+      const cn = clubName(u);
+      const c = cn ? (u[3] >= 0 ? `<a data-club="${u[3]}">${esc(cn)}</a>${langTag(D.clubs[u[3]][4] === 'ko' ? 'ko' : '')}` : esc(cn)) : '클럽 없음';
+      return `<div class="row">${rk(u[0])}<div class="nm"><div class="n">${esc(u[1])}</div><div class="c">${c}</div></div>
+        <div class="val">${fmt(u[2])}<small>트로피</small></div></div>`;
+    }).join('');
+  } else {
+    h = part.map(([c, i]) => `<div class="row club" tabindex="0" data-open="${i}" aria-expanded="${open.has(i)}">${rk(c[0])}
+      <div class="nm"><div class="n">${esc(c[1])}</div><div class="c">멤버 ${c[3]}명${langTag(c[4])}</div></div>
+      <div class="val">${fmt(c[2])}<small>총 트로피</small></div>${open.has(i) ? membersOf(i) : ''}</div>`).join('');
+  }
+  $('list').innerHTML = h || '<div class="empty">맞는 결과가 없습니다.</div>';
+  $('more').hidden = list.length <= shown;
+  $('more').textContent = `더 보기 (${fmt(Math.min(PAGE, list.length - shown))}${view === 'users' ? '명' : '개'})`;
+  $('qx').style.display = $('q').value ? 'block' : 'none';
+  const f = view === 'users' && club >= 0;
+  $('filter').style.display = f ? 'flex' : 'none';
+  if (f) $('fname').textContent = D.clubs[club][1];
+}
+
+function setView(v){
+  view = v; shown = PAGE; chip = 'all';
+  if (v === 'clubs') club = -1;
+  $('t-users').setAttribute('aria-selected', v === 'users');
+  $('t-clubs').setAttribute('aria-selected', v === 'clubs');
+  $('q').placeholder = v === 'users' ? '유저 또는 클럽 이름 검색' : '클럽 이름 검색';
+  store('tab', v);
+  renderChips(); render();
+}
+
+function showClub(i){
+  club = i; $('q').value = '';
+  if (view !== 'users'){ view = 'users'; setView('users'); club = i }
+  chip = 'all'; renderChips(); shown = PAGE; render(); window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+$('t-users').onclick = () => setView('users');
+$('t-clubs').onclick = () => setView('clubs');
+let tq;
+$('q').oninput = () => { clearTimeout(tq); tq = setTimeout(() => { shown = PAGE; render() }, 120) };
+$('qx').onclick = () => { $('q').value = ''; shown = PAGE; render(); $('q').focus() };
+$('fx').onclick = () => { club = -1; shown = PAGE; render() };
+$('more').onclick = () => { shown += PAGE; render() };
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; chip = b.dataset.k; shown = PAGE; renderChips(); render() };
+$('list').onclick = e => {
+  const a = e.target.closest('[data-club]');
+  if (a){ e.stopPropagation(); showClub(+a.dataset.club); return }
+  const r = e.target.closest('[data-open]');
+  if (r){ const i = +r.dataset.open; open.has(i) ? open.delete(i) : open.add(i); render() }
+};
+$('list').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.open){ e.preventDefault(); e.target.click() } };
+
+function when(t){
+  const d = new Date((t + 9 * 3600) * 1000);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+
+fetch('data.json?h=' + Math.floor(Date.now() / 600000))
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json() })
+  .then(d => {
+    D = d;
+    $('meta').innerHTML = `<b>${when(d.at)}</b> 기준 (한국 시간) · 매시간 갱신`;
+    $('n-users').textContent = fmt(d.users.length);
+    $('n-clubs').textContent = fmt(d.clubs.length);
+    const full = d.users.length >= d.limit;
+    $('foot').innerHTML = `
+      <p>유저 랭킹은 트로피 ${fmt(d.min_trophy)} 이상 유저를 트로피 순으로 보여 줍니다${full ? ` (상위 ${fmt(d.limit)}명까지)` : ''}. 트로피가 같으면 같은 순위입니다.</p>
+      <p>클럽 랭킹은 게임 공식 순위가 아니라, 모은 클럽을 총 트로피 순으로 매긴 것입니다. 아직 못 찾은 클럽은 빠져 있을 수 있습니다.</p>
+      <p>봇 계정과 봇으로만 이루어진 클럽은 뺐습니다. 클럽을 누르면 랭킹에 든 멤버를 볼 수 있습니다.</p>`;
+    const t = load('tab'); setView(t === 'clubs' ? 'clubs' : 'users');
+  })
+  .catch(() => {
+    $('meta').textContent = '자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.';
+    $('list').innerHTML = '<div class="empty">자료를 불러오지 못했습니다.</div>';
+  });
+</script>
+</body>
+</html>
