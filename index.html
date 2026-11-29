@@ -88,8 +88,6 @@ h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);displa
 .more[hidden]{display:none}
 .empty{padding:28px 14px;text-align:center;color:var(--sub)}
 .count{font-size:13px;color:var(--sub);margin:0 2px 8px}
-footer{margin-top:22px;color:var(--sub);font-size:12.5px;line-height:1.6}
-footer p{margin:4px 0}
 @media (max-width:420px){
   .row{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:9px 12px}
   .members{margin-left:48px}
@@ -176,7 +174,6 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="list" id="list"><div class="empty" id="loading">불러오는 중…</div></div>
   <button class="more" id="more" hidden></button>
 
-  <footer id="foot"></footer>
 </div>
 
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-name">
@@ -206,11 +203,7 @@ const T = {
     members:n => `멤버 ${n}명`, total:'총 트로피',
     memIn:n => `랭킹에 든 멤버 ${n}명`, memNone:m => `랭킹(트로피 ${m} 이상)에 든 멤버가 없습니다.`,
     memAll:n => `전체 ${n}명 보기`, rk:r => `${r}위`, noMatch:'맞는 결과가 없습니다.',
-    err:'자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.', errShort:'자료를 불러오지 못했습니다.',
-    foot:(m, full, lim) => [
-      `유저 랭킹은 트로피 ${m} 이상 유저를 트로피 순으로 보여 줍니다${full ? ` (상위 ${lim}명까지)` : ''}. 트로피가 같으면 같은 순위입니다.`,
-      '클럽 랭킹은 게임 공식 순위가 아니라, 모은 클럽을 총 트로피 순으로 매긴 것입니다. 아직 못 찾은 클럽은 빠져 있을 수 있습니다.',
-      '봇 계정과 봇으로만 이루어진 클럽은 뺐습니다. 클럽을 누르면 그 클럽의 전체 멤버를 볼 수 있습니다.']},
+    err:'자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.', errShort:'자료를 불러오지 못했습니다.'},
   en: {name:'English', title:'Tank-a-Boom Rankings', loading:'Loading…',
     updated:(t, a) => `Last updated <b>${t}</b> (${a}) · Rankings refresh every hour`,
     users:'Players', clubs:'Clubs', minT:n => `${n}+ trophies`,
@@ -222,11 +215,7 @@ const T = {
     members:n => `${n} members`, total:'Total trophies',
     memIn:n => `${n} ranked members`, memNone:m => `No members with ${m}+ trophies.`,
     memAll:n => `Show all ${n}`, rk:r => `#${r}`, noMatch:'No results.',
-    err:'Could not load data. Please refresh in a moment.', errShort:'Could not load data.',
-    foot:(m, full, lim) => [
-      `The player ranking lists players with ${m}+ trophies, sorted by trophies${full ? ` (top ${lim})` : ''}. Players with equal trophies share a rank.`,
-      'The club ranking is not the official in-game ranking. It ranks the clubs collected so far by total trophies, so some clubs may be missing.',
-      'Bot accounts and bot-only clubs are excluded. Tap a club to see all of its members.']},
+    err:'Could not load data. Please refresh in a moment.', errShort:'Could not load data.'},
   ja: {name:'日本語', title:'Tank-a-Boom ランキング', loading:'読み込み中…',
     updated:(t, a) => `最終更新 <b>${t}</b>（${a}）・1時間ごとに自動更新`,
     users:'プレイヤー', clubs:'クラブ', minT:n => `トロフィー${n}以上`,
@@ -238,11 +227,7 @@ const T = {
     members:n => `メンバー${n}人`, total:'合計トロフィー',
     memIn:n => `ランキング入りメンバー${n}人`, memNone:m => `トロフィー${m}以上のメンバーはいません。`,
     memAll:n => `全${n}人を表示`, rk:r => `${r}位`, noMatch:'該当する結果がありません。',
-    err:'データを読み込めませんでした。しばらくしてから再読み込みしてください。', errShort:'データを読み込めませんでした。',
-    foot:(m, full, lim) => [
-      `プレイヤーランキングはトロフィー${m}以上のプレイヤーをトロフィー順に表示します${full ? `（上位${lim}人まで）` : ''}。トロフィーが同じ場合は同順位です。`,
-      'クラブランキングはゲーム公式の順位ではなく、集めたクラブを合計トロフィー順に並べたものです。まだ見つかっていないクラブは含まれない場合があります。',
-      'ボットアカウントとボットだけのクラブは除外しています。クラブをタップすると全メンバーを表示します。']},
+    err:'データを読み込めませんでした。しばらくしてから再読み込みしてください。', errShort:'データを読み込めませんでした。'},
   'zh-Hans': {name:'简体中文', title:'Tank-a-Boom 排行榜', loading:'加载中…',
     updated:(t, a) => `最后更新 <b>${t}</b>（${a}）· 每小时自动更新`,
     users:'玩家', clubs:'俱乐部', minT:n => `奖杯 ${n} 以上`,
@@ -254,11 +239,7 @@ const T = {
     members:n => `成员 ${n} 人`, total:'总奖杯',
     memIn:n => `上榜成员 ${n} 人`, memNone:m => `没有奖杯 ${m} 以上的成员。`,
     memAll:n => `查看全部 ${n} 人`, rk:r => `第${r}名`, noMatch:'没有符合条件的结果。',
-    err:'无法加载数据，请稍后刷新。', errShort:'无法加载数据。',
-    foot:(m, full, lim) => [
-      `玩家排行榜按奖杯数显示奖杯 ${m} 以上的玩家${full ? `（前 ${lim} 名）` : ''}。奖杯相同则排名相同。`,
-      '俱乐部排行榜并非游戏官方排名，而是将已收集的俱乐部按总奖杯数排序，可能缺少尚未发现的俱乐部。',
-      '已排除机器人账号和仅由机器人组成的俱乐部。点击俱乐部可查看全部成员。']},
+    err:'无法加载数据，请稍后刷新。', errShort:'无法加载数据。'},
   'zh-Hant': {name:'繁體中文', title:'Tank-a-Boom 排行榜', loading:'載入中…',
     updated:(t, a) => `最後更新 <b>${t}</b>（${a}）· 每小時自動更新`,
     users:'玩家', clubs:'俱樂部', minT:n => `獎盃 ${n} 以上`,
@@ -270,11 +251,7 @@ const T = {
     members:n => `成員 ${n} 人`, total:'總獎盃',
     memIn:n => `上榜成員 ${n} 人`, memNone:m => `沒有獎盃 ${m} 以上的成員。`,
     memAll:n => `查看全部 ${n} 人`, rk:r => `第${r}名`, noMatch:'沒有符合條件的結果。',
-    err:'無法載入資料，請稍後重新整理。', errShort:'無法載入資料。',
-    foot:(m, full, lim) => [
-      `玩家排行榜依獎盃數顯示獎盃 ${m} 以上的玩家${full ? `（前 ${lim} 名）` : ''}。獎盃相同則排名相同。`,
-      '俱樂部排行榜並非遊戲官方排名，而是將已收集的俱樂部依總獎盃數排序，可能缺少尚未發現的俱樂部。',
-      '已排除機器人帳號和僅由機器人組成的俱樂部。點擊俱樂部可查看全部成員。']},
+    err:'無法載入資料，請稍後重新整理。', errShort:'無法載入資料。'},
   ru: {name:'Русский', title:'Рейтинг Tank-a-Boom', loading:'Загрузка…',
     updated:(t, a) => `Обновлено <b>${t}</b> (${a}) · рейтинг обновляется каждый час`,
     users:'Игроки', clubs:'Клубы', minT:n => `от ${n} трофеев`,
@@ -286,11 +263,7 @@ const T = {
     members:n => `Участников: ${n}`, total:'Всего трофеев',
     memIn:n => `Участников в рейтинге: ${n}`, memNone:m => `Нет участников с ${m}+ трофеями.`,
     memAll:n => `Показать всех (${n})`, rk:r => `#${r}`, noMatch:'Ничего не найдено.',
-    err:'Не удалось загрузить данные. Обновите страницу чуть позже.', errShort:'Не удалось загрузить данные.',
-    foot:(m, full, lim) => [
-      `В рейтинге игроков — игроки с ${m}+ трофеями по убыванию трофеев${full ? ` (топ ${lim})` : ''}. При равном числе трофеев место одинаковое.`,
-      'Рейтинг клубов — не официальный рейтинг игры: собранные клубы отсортированы по сумме трофеев. Некоторых клубов может не быть.',
-      'Боты и клубы только из ботов исключены. Нажмите на клуб, чтобы увидеть всех его участников.']},
+    err:'Не удалось загрузить данные. Обновите страницу чуть позже.', errShort:'Не удалось загрузить данные.'},
   es: {name:'Español', title:'Ranking Tank-a-Boom', loading:'Cargando…',
     updated:(t, a) => `Última actualización <b>${t}</b> (${a}) · se actualiza cada hora`,
     users:'Jugadores', clubs:'Clubes', minT:n => `${n}+ trofeos`,
@@ -302,11 +275,7 @@ const T = {
     members:n => `${n} miembros`, total:'Trofeos totales',
     memIn:n => `${n} miembros en la clasificación`, memNone:m => `Ningún miembro con ${m}+ trofeos.`,
     memAll:n => `Ver los ${n}`, rk:r => `#${r}`, noMatch:'Sin resultados.',
-    err:'No se pudieron cargar los datos. Actualiza en un momento.', errShort:'No se pudieron cargar los datos.',
-    foot:(m, full, lim) => [
-      `La clasificación de jugadores muestra a los jugadores con ${m}+ trofeos, ordenados por trofeos${full ? ` (top ${lim})` : ''}. Con los mismos trofeos se comparte puesto.`,
-      'La clasificación de clubes no es la oficial del juego: ordena los clubes recopilados por trofeos totales, así que puede faltar alguno.',
-      'Se excluyen las cuentas bot y los clubes formados solo por bots. Toca un club para ver todos sus miembros.']},
+    err:'No se pudieron cargar los datos. Actualiza en un momento.', errShort:'No se pudieron cargar los datos.'},
   fr: {name:'Français', title:'Classement Tank-a-Boom', loading:'Chargement…',
     updated:(t, a) => `Dernière mise à jour <b>${t}</b> (${a}) · actualisé toutes les heures`,
     users:'Joueurs', clubs:'Clubs', minT:n => `${n}+ trophées`,
@@ -318,11 +287,7 @@ const T = {
     members:n => `${n} membres`, total:'Trophées au total',
     memIn:n => `${n} membres classés`, memNone:m => `Aucun membre avec ${m}+ trophées.`,
     memAll:n => `Voir les ${n}`, rk:r => `#${r}`, noMatch:'Aucun résultat.',
-    err:'Impossible de charger les données. Réessayez dans un instant.', errShort:'Impossible de charger les données.',
-    foot:(m, full, lim) => [
-      `Le classement des joueurs liste les joueurs ayant ${m}+ trophées, par nombre de trophées${full ? ` (top ${lim})` : ''}. À trophées égaux, même rang.`,
-      'Le classement des clubs n’est pas le classement officiel du jeu : il trie les clubs collectés par total de trophées. Certains clubs peuvent manquer.',
-      'Les comptes bots et les clubs composés uniquement de bots sont exclus. Touchez un club pour voir tous ses membres.']},
+    err:'Impossible de charger les données. Réessayez dans un instant.', errShort:'Impossible de charger les données.'},
   de: {name:'Deutsch', title:'Tank-a-Boom Rangliste', loading:'Wird geladen…',
     updated:(t, a) => `Zuletzt aktualisiert <b>${t}</b> (${a}) · stündliche Aktualisierung`,
     users:'Spieler', clubs:'Clubs', minT:n => `ab ${n} Trophäen`,
@@ -334,11 +299,7 @@ const T = {
     members:n => `${n} Mitglieder`, total:'Trophäen gesamt',
     memIn:n => `${n} Mitglieder in der Rangliste`, memNone:m => `Keine Mitglieder mit ${m}+ Trophäen.`,
     memAll:n => `Alle ${n} anzeigen`, rk:r => `#${r}`, noMatch:'Keine Ergebnisse.',
-    err:'Daten konnten nicht geladen werden. Bitte gleich neu laden.', errShort:'Daten konnten nicht geladen werden.',
-    foot:(m, full, lim) => [
-      `Die Spielerrangliste zeigt Spieler ab ${m} Trophäen, sortiert nach Trophäen${full ? ` (Top ${lim})` : ''}. Gleiche Trophäen bedeuten gleichen Rang.`,
-      'Die Clubrangliste ist nicht die offizielle Rangliste des Spiels, sondern sortiert die gesammelten Clubs nach Gesamttrophäen. Einzelne Clubs können fehlen.',
-      'Bot-Konten und reine Bot-Clubs sind ausgeschlossen. Tippe auf einen Club, um alle Mitglieder zu sehen.']},
+    err:'Daten konnten nicht geladen werden. Bitte gleich neu laden.', errShort:'Daten konnten nicht geladen werden.'},
   tr: {name:'Türkçe', title:'Tank-a-Boom Sıralaması', loading:'Yükleniyor…',
     updated:(t, a) => `Son güncelleme <b>${t}</b> (${a}) · her saat güncellenir`,
     users:'Oyuncular', clubs:'Kulüpler', minT:n => `${n}+ kupa`,
@@ -350,11 +311,7 @@ const T = {
     members:n => `${n} üye`, total:'Toplam kupa',
     memIn:n => `Sıralamadaki üyeler: ${n}`, memNone:m => `${m}+ kupaya sahip üye yok.`,
     memAll:n => `Tümünü göster (${n})`, rk:r => `#${r}`, noMatch:'Sonuç yok.',
-    err:'Veriler yüklenemedi. Lütfen biraz sonra yenileyin.', errShort:'Veriler yüklenemedi.',
-    foot:(m, full, lim) => [
-      `Oyuncu sıralaması ${m}+ kupaya sahip oyuncuları kupa sayısına göre gösterir${full ? ` (ilk ${lim})` : ''}. Kupası eşit olanlar aynı sıradadır.`,
-      'Kulüp sıralaması oyunun resmi sıralaması değildir; toplanan kulüpleri toplam kupaya göre sıralar. Bazı kulüpler eksik olabilir.',
-      'Bot hesaplar ve yalnızca botlardan oluşan kulüpler hariç tutulmuştur. Tüm üyeleri görmek için bir kulübe dokunun.']},
+    err:'Veriler yüklenemedi. Lütfen biraz sonra yenileyin.', errShort:'Veriler yüklenemedi.'},
 };
 const EXTRA = {
   ko:{close:'닫기', inRank:r => `랭킹 ${r}위`, noKnown:'알려진 멤버가 없습니다.'},
@@ -510,7 +467,6 @@ function applyLang(l){
   $('n-users').textContent = S.minT(fmt(D.min_trophy));
   $('n-clubs').textContent = fmt(D.clubs.length);
   $('note').innerHTML = S.note(fmt(D.min_trophy));
-  $('foot').innerHTML = S.foot(fmt(D.min_trophy), D.users.length >= D.limit, fmt(D.limit)).map(p => `<p>${esc(p)}</p>`).join('');
   renderChips(); render(); drawSheet();
 }
 
