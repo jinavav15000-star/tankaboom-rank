@@ -254,7 +254,9 @@ getJson(RAW + bust)
   .catch(() => getJson('data.json' + bust))
   .then(d => {
     D = d;
-    $('meta').innerHTML = `<b>${when(d.at)}</b> 기준 (한국 시간) · 매시간 갱신`;
+    const ago = Math.max(0, Math.round(Date.now() / 60000 - d.at / 60));
+    const agoTxt = ago < 1 ? '방금' : ago < 60 ? `${ago}분 전` : ago < 1440 ? `${Math.floor(ago / 60)}시간 전` : `${Math.floor(ago / 1440)}일 전`;
+    $('meta').innerHTML = `마지막 갱신 <b>${when(d.at)}</b> (${agoTxt}) · 1시간마다 자동으로 새 순위로 바뀝니다`;
     $('n-users').textContent = `트로피 ${fmt(d.min_trophy)} 이상`;
     $('note').innerHTML = `트로피 <b>${fmt(d.min_trophy)} 이상</b> 유저 <b>${fmt(d.users.length)}명</b>을 트로피 순으로 보여 줍니다.`;
     $('n-clubs').textContent = fmt(d.clubs.length);
