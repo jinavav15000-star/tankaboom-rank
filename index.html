@@ -60,6 +60,17 @@ h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);displa
 .nm .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm .c{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm .c a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--sub);cursor:pointer}
+.row.u{grid-template-columns:52px minmax(0,1.15fr) minmax(0,1fr) 76px}
+.u .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u .cl{font-size:14px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u .cl a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--sub);cursor:pointer}
+.u .cl.none{opacity:.6}
+.u .t{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.row.head{padding-top:8px;padding-bottom:8px;background:var(--soft);font-size:12px;font-weight:600;color:var(--sub)}
+.row.head div{font-weight:600;color:var(--sub);font-size:12px}
+.row.head .rk{background:none}
+.note{font-size:13px;color:var(--sub);margin:-4px 2px 10px}
+.note b{color:var(--ink)}
 .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 .val small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
 .lang{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--sub);margin-left:6px;vertical-align:1px}
@@ -80,6 +91,8 @@ footer p{margin:4px 0}
 @media (max-width:420px){
   .row{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:9px 12px}
   .members{margin-left:48px}
+  .row.u{grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr) 60px;gap:8px}
+  .u .cl{font-size:13px}
   h1{font-size:20px}
 }
 </style>
@@ -92,7 +105,7 @@ footer p{margin:4px 0}
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-users" aria-selected="true">유저 <small id="n-users"></small></button>
+    <button class="tab" role="tab" id="t-users" aria-selected="true">유저 <small id="n-users">트로피 1,400 이상</small></button>
     <button class="tab" role="tab" id="t-clubs" aria-selected="false">클럽 <small id="n-clubs"></small></button>
   </div>
 
@@ -103,6 +116,7 @@ footer p{margin:4px 0}
     </div>
     <div class="chips" id="chips"></div>
   </div>
+  <div class="note" id="note"></div>
   <div class="filter" id="filter"><span>클럽</span><b id="fname"></b><button id="fx">전체 보기</button></div>
 
   <div class="count" id="count"></div>
@@ -174,10 +188,11 @@ function render(){
   if (view === 'users'){
     h = part.map(u => {
       const cn = clubName(u);
-      const c = cn ? (u[3] >= 0 ? `<a data-club="${u[3]}">${esc(cn)}</a>${langTag(D.clubs[u[3]][4] === 'ko' ? 'ko' : '')}` : esc(cn)) : '클럽 없음';
-      return `<div class="row">${rk(u[0])}<div class="nm"><div class="n">${esc(u[1])}</div><div class="c">${c}</div></div>
-        <div class="val">${fmt(u[2])}<small>트로피</small></div></div>`;
+      const c = cn ? (u[3] >= 0 ? `<a data-club="${u[3]}" title="${esc(cn)}">${esc(cn)}</a>` : `<span title="${esc(cn)}">${esc(cn)}</span>`) : '없음';
+      return `<div class="row u">${rk(u[0])}<div class="n" title="${esc(u[1])}">${esc(u[1])}</div>
+        <div class="cl${cn ? '' : ' none'}">${c}</div><div class="t">${fmt(u[2])}</div></div>`;
     }).join('');
+    if (h) h = `<div class="row u head" aria-hidden="true"><div class="rk">순위</div><div>닉네임</div><div>클럽</div><div style="text-align:right">트로피</div></div>` + h;
   } else {
     h = part.map(([c, i]) => `<div class="row club" tabindex="0" data-open="${i}" aria-expanded="${open.has(i)}">${rk(c[0])}
       <div class="nm"><div class="n">${esc(c[1])}</div><div class="c">멤버 ${c[3]}명${langTag(c[4])}</div></div>
@@ -187,6 +202,7 @@ function render(){
   $('more').hidden = list.length <= shown;
   $('more').textContent = `더 보기 (${fmt(Math.min(PAGE, list.length - shown))}${view === 'users' ? '명' : '개'})`;
   $('qx').style.display = $('q').value ? 'block' : 'none';
+  $('note').style.display = view === 'users' ? 'block' : 'none';
   const f = view === 'users' && club >= 0;
   $('filter').style.display = f ? 'flex' : 'none';
   if (f) $('fname').textContent = D.clubs[club][1];
@@ -239,7 +255,8 @@ getJson(RAW + bust)
   .then(d => {
     D = d;
     $('meta').innerHTML = `<b>${when(d.at)}</b> 기준 (한국 시간) · 매시간 갱신`;
-    $('n-users').textContent = fmt(d.users.length);
+    $('n-users').textContent = `트로피 ${fmt(d.min_trophy)} 이상`;
+    $('note').innerHTML = `트로피 <b>${fmt(d.min_trophy)} 이상</b> 유저 <b>${fmt(d.users.length)}명</b>을 트로피 순으로 보여 줍니다.`;
     $('n-clubs').textContent = fmt(d.clubs.length);
     const full = d.users.length >= d.limit;
     $('foot').innerHTML = `
