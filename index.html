@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>탱크어붐 랭킹</title>
-<meta name="description" content="Tank-a-Boom 유저 트로피 랭킹과 클럽 랭킹. 매시간 갱신.">
+<meta name="description" content="Tank-a-Boom player trophy ranking and club ranking, updated hourly. 탱크어붐 유저·클럽 랭킹, 매시간 갱신.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="탱크어붐 유저·클럽 랭킹">
 <meta property="og:description" content="트로피 순 유저 랭킹과 클럽 랭킹을 한 페이지에서. 이름 검색, 한국어 클럽 모아 보기, 매시간 갱신.">
@@ -76,6 +76,8 @@ h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);displa
 .lang{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--sub);margin-left:6px;vertical-align:1px}
 .lang.ko{background:var(--ko);color:#fff}
 .club{cursor:pointer}
+.club .nm .c{white-space:normal;line-height:1.6}
+.club .lang{white-space:nowrap}
 .club:hover,.club:focus-visible{background:var(--soft);outline:0}
 .members{grid-column:1/-1;margin:4px 0 2px 62px;font-size:13px;color:var(--sub)}
 .members ol{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:3px}
@@ -94,62 +96,274 @@ footer p{margin:4px 0}
   .row.u{grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr) 60px;gap:8px}
   .u .cl{font-size:13px}
   h1{font-size:20px}
+  .meta .sep{display:none}
+  .meta .m2{display:block}
+  .tab small{display:block;margin:1px 0 0;font-size:11.5px}
+  .tab{padding:7px 0}
+}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+header .meta{grid-column:1/-1}
+h1{min-width:0}
+h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .m2{color:var(--sub)}
+.langsel{position:relative;flex:none;margin-top:1px}
+.langsel svg{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--sub)}
+.langsel .globe{left:9px}
+.langsel .caret{right:9px}
+.langsel select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:7px 28px 7px 31px;cursor:pointer;max-width:150px}
+.langsel select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:420px){
+  .langsel select{font-size:13px;padding:6px 24px 6px 28px;max-width:118px}
+  .langsel .globe{left:8px}
+  .langsel .caret{right:7px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1><span class="dot"></span>탱크어붐 랭킹</h1>
+    <h1><span class="dot"></span><span id="h1t">탱크어붐 랭킹</span></h1>
+    <label class="langsel">
+      <svg class="globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+      <select id="lang" aria-label="Language"></select>
+      <svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </label>
     <div class="meta" id="meta">불러오는 중…</div>
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-users" aria-selected="true">유저 <small id="n-users">트로피 1,400 이상</small></button>
-    <button class="tab" role="tab" id="t-clubs" aria-selected="false">클럽 <small id="n-clubs"></small></button>
+    <button class="tab" role="tab" id="t-users" aria-selected="true"><span id="l-users">유저</span> <small id="n-users"></small></button>
+    <button class="tab" role="tab" id="t-clubs" aria-selected="false"><span id="l-clubs">클럽</span> <small id="n-clubs"></small></button>
   </div>
 
   <div class="tools">
     <div class="search">
-      <input id="q" type="search" placeholder="이름 검색" autocomplete="off" enterkeyhint="search">
-      <button id="qx" aria-label="검색어 지우기">×</button>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search">
+      <button id="qx">×</button>
     </div>
     <div class="chips" id="chips"></div>
   </div>
   <div class="note" id="note"></div>
-  <div class="filter" id="filter"><span>클럽</span><b id="fname"></b><button id="fx">전체 보기</button></div>
+  <div class="filter" id="filter"><span id="flabel">클럽</span><b id="fname"></b><button id="fx">전체 보기</button></div>
 
   <div class="count" id="count"></div>
-  <div class="list" id="list"><div class="empty">불러오는 중…</div></div>
-  <button class="more" id="more" hidden>더 보기</button>
+  <div class="list" id="list"><div class="empty" id="loading">불러오는 중…</div></div>
+  <button class="more" id="more" hidden></button>
 
   <footer id="foot"></footer>
 </div>
 
 <script>
-const LANG = {ko:'한국어',en:'영어',ru:'러시아어',es:'스페인어',fr:'프랑스어',de:'독일어',tr:'튀르키예어',
-  'zh-Hant':'중국어(번체)','zh-Hans':'중국어(간체)',ja:'일본어',it:'이탈리아어',pt:'포르투갈어','pt-BR':'포르투갈어',
-  pl:'폴란드어',uk:'우크라이나어',th:'태국어',vi:'베트남어',id:'인도네시아어',ar:'아랍어'};
+// 화면 문구(언어별). 클럽 언어 분포가 많은 순으로 10개 언어(11-29).
+const T = {
+  ko: {name:'한국어', title:'탱크어붐 랭킹', loading:'불러오는 중…',
+    updated:(t, a) => `마지막 갱신 <b>${t}</b> (${a}) · 1시간마다 자동으로 새 순위로 바뀝니다`,
+    users:'유저', clubs:'클럽', minT:n => `트로피 ${n} 이상`,
+    note:(n, c) => `트로피 <b>${n} 이상</b> 유저 <b>${c}명</b>을 트로피 순으로 보여 줍니다.`,
+    phUsers:'유저 또는 클럽 이름 검색', phClubs:'클럽 이름 검색', clear:'검색어 지우기',
+    all:'전체', myClubs:L => `${L} 클럽`, noclub:'클럽 없음', club:'클럽', showAll:'전체 보기',
+    found:(n, u) => `${n}${u ? '명' : '개'} 찾음`, more:(n, u) => `더 보기 (${n}${u ? '명' : '개'})`,
+    hRank:'순위', hName:'닉네임', hClub:'클럽', hTrophy:'트로피', none:'없음',
+    members:n => `멤버 ${n}명`, total:'총 트로피',
+    memIn:n => `랭킹에 든 멤버 ${n}명`, memNone:m => `랭킹(트로피 ${m} 이상)에 든 멤버가 없습니다.`,
+    memAll:n => `전체 ${n}명 보기`, rk:r => `${r}위`, noMatch:'맞는 결과가 없습니다.',
+    err:'자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.', errShort:'자료를 불러오지 못했습니다.',
+    foot:(m, full, lim) => [
+      `유저 랭킹은 트로피 ${m} 이상 유저를 트로피 순으로 보여 줍니다${full ? ` (상위 ${lim}명까지)` : ''}. 트로피가 같으면 같은 순위입니다.`,
+      '클럽 랭킹은 게임 공식 순위가 아니라, 모은 클럽을 총 트로피 순으로 매긴 것입니다. 아직 못 찾은 클럽은 빠져 있을 수 있습니다.',
+      '봇 계정과 봇으로만 이루어진 클럽은 뺐습니다. 클럽을 누르면 랭킹에 든 멤버를 볼 수 있습니다.']},
+  en: {name:'English', title:'Tank-a-Boom Rankings', loading:'Loading…',
+    updated:(t, a) => `Last updated <b>${t}</b> (${a}) · Rankings refresh every hour`,
+    users:'Players', clubs:'Clubs', minT:n => `${n}+ trophies`,
+    note:(n, c) => `Showing <b>${c}</b> players with <b>${n}+ trophies</b>, sorted by trophies.`,
+    phUsers:'Search player or club', phClubs:'Search club', clear:'Clear search',
+    all:'All', myClubs:L => `${L} clubs`, noclub:'No club', club:'Club', showAll:'Show all',
+    found:n => `${n} found`, more:n => `Show more (${n})`,
+    hRank:'#', hName:'Player', hClub:'Club', hTrophy:'Trophies', none:'None',
+    members:n => `${n} members`, total:'Total trophies',
+    memIn:n => `${n} ranked members`, memNone:m => `No members with ${m}+ trophies.`,
+    memAll:n => `Show all ${n}`, rk:r => `#${r}`, noMatch:'No results.',
+    err:'Could not load data. Please refresh in a moment.', errShort:'Could not load data.',
+    foot:(m, full, lim) => [
+      `The player ranking lists players with ${m}+ trophies, sorted by trophies${full ? ` (top ${lim})` : ''}. Players with equal trophies share a rank.`,
+      'The club ranking is not the official in-game ranking. It ranks the clubs collected so far by total trophies, so some clubs may be missing.',
+      'Bot accounts and bot-only clubs are excluded. Tap a club to see its ranked members.']},
+  ja: {name:'日本語', title:'Tank-a-Boom ランキング', loading:'読み込み中…',
+    updated:(t, a) => `最終更新 <b>${t}</b>（${a}）・1時間ごとに自動更新`,
+    users:'プレイヤー', clubs:'クラブ', minT:n => `トロフィー${n}以上`,
+    note:(n, c) => `トロフィー<b>${n}以上</b>のプレイヤー<b>${c}人</b>をトロフィー順に表示しています。`,
+    phUsers:'プレイヤー名・クラブ名で検索', phClubs:'クラブ名で検索', clear:'検索をクリア',
+    all:'すべて', myClubs:L => `${L}のクラブ`, noclub:'クラブなし', club:'クラブ', showAll:'すべて表示',
+    found:n => `${n}件`, more:n => `さらに表示（${n}）`,
+    hRank:'順位', hName:'プレイヤー', hClub:'クラブ', hTrophy:'トロフィー', none:'なし',
+    members:n => `メンバー${n}人`, total:'合計トロフィー',
+    memIn:n => `ランキング入りメンバー${n}人`, memNone:m => `トロフィー${m}以上のメンバーはいません。`,
+    memAll:n => `全${n}人を表示`, rk:r => `${r}位`, noMatch:'該当する結果がありません。',
+    err:'データを読み込めませんでした。しばらくしてから再読み込みしてください。', errShort:'データを読み込めませんでした。',
+    foot:(m, full, lim) => [
+      `プレイヤーランキングはトロフィー${m}以上のプレイヤーをトロフィー順に表示します${full ? `（上位${lim}人まで）` : ''}。トロフィーが同じ場合は同順位です。`,
+      'クラブランキングはゲーム公式の順位ではなく、集めたクラブを合計トロフィー順に並べたものです。まだ見つかっていないクラブは含まれない場合があります。',
+      'ボットアカウントとボットだけのクラブは除外しています。クラブをタップするとランキング入りメンバーを表示します。']},
+  'zh-Hans': {name:'简体中文', title:'Tank-a-Boom 排行榜', loading:'加载中…',
+    updated:(t, a) => `最后更新 <b>${t}</b>（${a}）· 每小时自动更新`,
+    users:'玩家', clubs:'俱乐部', minT:n => `奖杯 ${n} 以上`,
+    note:(n, c) => `按奖杯排序显示奖杯 <b>${n} 以上</b>的 <b>${c}</b> 名玩家。`,
+    phUsers:'搜索玩家或俱乐部', phClubs:'搜索俱乐部', clear:'清除搜索',
+    all:'全部', myClubs:L => `${L}俱乐部`, noclub:'无俱乐部', club:'俱乐部', showAll:'显示全部',
+    found:n => `找到 ${n} 条结果`, more:n => `显示更多（${n}）`,
+    hRank:'排名', hName:'玩家', hClub:'俱乐部', hTrophy:'奖杯', none:'无',
+    members:n => `成员 ${n} 人`, total:'总奖杯',
+    memIn:n => `上榜成员 ${n} 人`, memNone:m => `没有奖杯 ${m} 以上的成员。`,
+    memAll:n => `查看全部 ${n} 人`, rk:r => `第${r}名`, noMatch:'没有符合条件的结果。',
+    err:'无法加载数据，请稍后刷新。', errShort:'无法加载数据。',
+    foot:(m, full, lim) => [
+      `玩家排行榜按奖杯数显示奖杯 ${m} 以上的玩家${full ? `（前 ${lim} 名）` : ''}。奖杯相同则排名相同。`,
+      '俱乐部排行榜并非游戏官方排名，而是将已收集的俱乐部按总奖杯数排序，可能缺少尚未发现的俱乐部。',
+      '已排除机器人账号和仅由机器人组成的俱乐部。点击俱乐部可查看上榜成员。']},
+  'zh-Hant': {name:'繁體中文', title:'Tank-a-Boom 排行榜', loading:'載入中…',
+    updated:(t, a) => `最後更新 <b>${t}</b>（${a}）· 每小時自動更新`,
+    users:'玩家', clubs:'俱樂部', minT:n => `獎盃 ${n} 以上`,
+    note:(n, c) => `依獎盃排序顯示獎盃 <b>${n} 以上</b>的 <b>${c}</b> 名玩家。`,
+    phUsers:'搜尋玩家或俱樂部', phClubs:'搜尋俱樂部', clear:'清除搜尋',
+    all:'全部', myClubs:L => `${L}俱樂部`, noclub:'無俱樂部', club:'俱樂部', showAll:'顯示全部',
+    found:n => `找到 ${n} 筆結果`, more:n => `顯示更多（${n}）`,
+    hRank:'排名', hName:'玩家', hClub:'俱樂部', hTrophy:'獎盃', none:'無',
+    members:n => `成員 ${n} 人`, total:'總獎盃',
+    memIn:n => `上榜成員 ${n} 人`, memNone:m => `沒有獎盃 ${m} 以上的成員。`,
+    memAll:n => `查看全部 ${n} 人`, rk:r => `第${r}名`, noMatch:'沒有符合條件的結果。',
+    err:'無法載入資料，請稍後重新整理。', errShort:'無法載入資料。',
+    foot:(m, full, lim) => [
+      `玩家排行榜依獎盃數顯示獎盃 ${m} 以上的玩家${full ? `（前 ${lim} 名）` : ''}。獎盃相同則排名相同。`,
+      '俱樂部排行榜並非遊戲官方排名，而是將已收集的俱樂部依總獎盃數排序，可能缺少尚未發現的俱樂部。',
+      '已排除機器人帳號和僅由機器人組成的俱樂部。點擊俱樂部可查看上榜成員。']},
+  ru: {name:'Русский', title:'Рейтинг Tank-a-Boom', loading:'Загрузка…',
+    updated:(t, a) => `Обновлено <b>${t}</b> (${a}) · рейтинг обновляется каждый час`,
+    users:'Игроки', clubs:'Клубы', minT:n => `от ${n} трофеев`,
+    note:(n, c) => `Игроки с <b>${n}+ трофеями</b>: <b>${c}</b>, по убыванию трофеев.`,
+    phUsers:'Поиск игрока или клуба', phClubs:'Поиск клуба', clear:'Очистить поиск',
+    all:'Все', myClubs:L => `Клубы: ${L}`, noclub:'Без клуба', club:'Клуб', showAll:'Показать всех',
+    found:n => `Найдено: ${n}`, more:n => `Показать ещё (${n})`,
+    hRank:'№', hName:'Игрок', hClub:'Клуб', hTrophy:'Трофеи', none:'Нет',
+    members:n => `Участников: ${n}`, total:'Всего трофеев',
+    memIn:n => `Участников в рейтинге: ${n}`, memNone:m => `Нет участников с ${m}+ трофеями.`,
+    memAll:n => `Показать всех (${n})`, rk:r => `#${r}`, noMatch:'Ничего не найдено.',
+    err:'Не удалось загрузить данные. Обновите страницу чуть позже.', errShort:'Не удалось загрузить данные.',
+    foot:(m, full, lim) => [
+      `В рейтинге игроков — игроки с ${m}+ трофеями по убыванию трофеев${full ? ` (топ ${lim})` : ''}. При равном числе трофеев место одинаковое.`,
+      'Рейтинг клубов — не официальный рейтинг игры: собранные клубы отсортированы по сумме трофеев. Некоторых клубов может не быть.',
+      'Боты и клубы только из ботов исключены. Нажмите на клуб, чтобы увидеть его участников в рейтинге.']},
+  es: {name:'Español', title:'Ranking Tank-a-Boom', loading:'Cargando…',
+    updated:(t, a) => `Última actualización <b>${t}</b> (${a}) · se actualiza cada hora`,
+    users:'Jugadores', clubs:'Clubes', minT:n => `${n}+ trofeos`,
+    note:(n, c) => `Se muestran <b>${c}</b> jugadores con <b>${n}+ trofeos</b>, ordenados por trofeos.`,
+    phUsers:'Buscar jugador o club', phClubs:'Buscar club', clear:'Borrar búsqueda',
+    all:'Todos', myClubs:L => `Clubes en ${L}`, noclub:'Sin club', club:'Club', showAll:'Ver todos',
+    found:n => `${n} resultados`, more:n => `Ver más (${n})`,
+    hRank:'#', hName:'Jugador', hClub:'Club', hTrophy:'Trofeos', none:'Ninguno',
+    members:n => `${n} miembros`, total:'Trofeos totales',
+    memIn:n => `${n} miembros en la clasificación`, memNone:m => `Ningún miembro con ${m}+ trofeos.`,
+    memAll:n => `Ver los ${n}`, rk:r => `#${r}`, noMatch:'Sin resultados.',
+    err:'No se pudieron cargar los datos. Actualiza en un momento.', errShort:'No se pudieron cargar los datos.',
+    foot:(m, full, lim) => [
+      `La clasificación de jugadores muestra a los jugadores con ${m}+ trofeos, ordenados por trofeos${full ? ` (top ${lim})` : ''}. Con los mismos trofeos se comparte puesto.`,
+      'La clasificación de clubes no es la oficial del juego: ordena los clubes recopilados por trofeos totales, así que puede faltar alguno.',
+      'Se excluyen las cuentas bot y los clubes formados solo por bots. Toca un club para ver sus miembros clasificados.']},
+  fr: {name:'Français', title:'Classement Tank-a-Boom', loading:'Chargement…',
+    updated:(t, a) => `Dernière mise à jour <b>${t}</b> (${a}) · actualisé toutes les heures`,
+    users:'Joueurs', clubs:'Clubs', minT:n => `${n}+ trophées`,
+    note:(n, c) => `<b>${c}</b> joueurs avec <b>${n}+ trophées</b>, classés par trophées.`,
+    phUsers:'Rechercher un joueur ou un club', phClubs:'Rechercher un club', clear:'Effacer la recherche',
+    all:'Tous', myClubs:L => `Clubs en ${L}`, noclub:'Sans club', club:'Club', showAll:'Tout afficher',
+    found:n => `${n} résultat(s)`, more:n => `Afficher plus (${n})`,
+    hRank:'#', hName:'Joueur', hClub:'Club', hTrophy:'Trophées', none:'Aucun',
+    members:n => `${n} membres`, total:'Trophées au total',
+    memIn:n => `${n} membres classés`, memNone:m => `Aucun membre avec ${m}+ trophées.`,
+    memAll:n => `Voir les ${n}`, rk:r => `#${r}`, noMatch:'Aucun résultat.',
+    err:'Impossible de charger les données. Réessayez dans un instant.', errShort:'Impossible de charger les données.',
+    foot:(m, full, lim) => [
+      `Le classement des joueurs liste les joueurs ayant ${m}+ trophées, par nombre de trophées${full ? ` (top ${lim})` : ''}. À trophées égaux, même rang.`,
+      'Le classement des clubs n’est pas le classement officiel du jeu : il trie les clubs collectés par total de trophées. Certains clubs peuvent manquer.',
+      'Les comptes bots et les clubs composés uniquement de bots sont exclus. Touchez un club pour voir ses membres classés.']},
+  de: {name:'Deutsch', title:'Tank-a-Boom Rangliste', loading:'Wird geladen…',
+    updated:(t, a) => `Zuletzt aktualisiert <b>${t}</b> (${a}) · stündliche Aktualisierung`,
+    users:'Spieler', clubs:'Clubs', minT:n => `ab ${n} Trophäen`,
+    note:(n, c) => `<b>${c}</b> Spieler mit <b>${n}+ Trophäen</b>, nach Trophäen sortiert.`,
+    phUsers:'Spieler oder Club suchen', phClubs:'Club suchen', clear:'Suche löschen',
+    all:'Alle', myClubs:L => `Clubs: ${L}`, noclub:'Ohne Club', club:'Club', showAll:'Alle anzeigen',
+    found:n => `${n} gefunden`, more:n => `Mehr anzeigen (${n})`,
+    hRank:'#', hName:'Spieler', hClub:'Club', hTrophy:'Trophäen', none:'Keiner',
+    members:n => `${n} Mitglieder`, total:'Trophäen gesamt',
+    memIn:n => `${n} Mitglieder in der Rangliste`, memNone:m => `Keine Mitglieder mit ${m}+ Trophäen.`,
+    memAll:n => `Alle ${n} anzeigen`, rk:r => `#${r}`, noMatch:'Keine Ergebnisse.',
+    err:'Daten konnten nicht geladen werden. Bitte gleich neu laden.', errShort:'Daten konnten nicht geladen werden.',
+    foot:(m, full, lim) => [
+      `Die Spielerrangliste zeigt Spieler ab ${m} Trophäen, sortiert nach Trophäen${full ? ` (Top ${lim})` : ''}. Gleiche Trophäen bedeuten gleichen Rang.`,
+      'Die Clubrangliste ist nicht die offizielle Rangliste des Spiels, sondern sortiert die gesammelten Clubs nach Gesamttrophäen. Einzelne Clubs können fehlen.',
+      'Bot-Konten und reine Bot-Clubs sind ausgeschlossen. Tippe auf einen Club, um seine Mitglieder in der Rangliste zu sehen.']},
+  tr: {name:'Türkçe', title:'Tank-a-Boom Sıralaması', loading:'Yükleniyor…',
+    updated:(t, a) => `Son güncelleme <b>${t}</b> (${a}) · her saat güncellenir`,
+    users:'Oyuncular', clubs:'Kulüpler', minT:n => `${n}+ kupa`,
+    note:(n, c) => `<b>${n}+ kupaya</b> sahip <b>${c}</b> oyuncu kupa sırasına göre gösteriliyor.`,
+    phUsers:'Oyuncu veya kulüp ara', phClubs:'Kulüp ara', clear:'Aramayı temizle',
+    all:'Tümü', myClubs:L => `${L} kulüpler`, noclub:'Kulübü yok', club:'Kulüp', showAll:'Tümünü göster',
+    found:n => `${n} sonuç`, more:n => `Daha fazla (${n})`,
+    hRank:'#', hName:'Oyuncu', hClub:'Kulüp', hTrophy:'Kupa', none:'Yok',
+    members:n => `${n} üye`, total:'Toplam kupa',
+    memIn:n => `Sıralamadaki üyeler: ${n}`, memNone:m => `${m}+ kupaya sahip üye yok.`,
+    memAll:n => `Tümünü göster (${n})`, rk:r => `#${r}`, noMatch:'Sonuç yok.',
+    err:'Veriler yüklenemedi. Lütfen biraz sonra yenileyin.', errShort:'Veriler yüklenemedi.',
+    foot:(m, full, lim) => [
+      `Oyuncu sıralaması ${m}+ kupaya sahip oyuncuları kupa sayısına göre gösterir${full ? ` (ilk ${lim})` : ''}. Kupası eşit olanlar aynı sıradadır.`,
+      'Kulüp sıralaması oyunun resmi sıralaması değildir; toplanan kulüpleri toplam kupaya göre sıralar. Bazı kulüpler eksik olabilir.',
+      'Bot hesaplar ve yalnızca botlardan oluşan kulüpler hariç tutulmuştur. Sıralamadaki üyeleri görmek için bir kulübe dokunun.']},
+};
+const LANGS = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant', 'ru', 'es', 'fr', 'de', 'tr'];
 const PAGE = 100;
 const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('ko-KR');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D = null, view = 'users', shown = PAGE, club = -1, chip = 'all', open = new Set();
+let L = 'ko', S = T.ko, dn = null;
 
 function store(k, v){ try{ v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v) }catch(e){} }
 function load(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
+const fmt = n => n.toLocaleString(L);
+
+// 브라우저 언어 코드 → 지원 언어(없으면 null)
+function norm(x){
+  x = String(x || '').toLowerCase();
+  if (x.startsWith('zh')) return /hant|tw|hk|mo/.test(x) ? 'zh-Hant' : 'zh-Hans';
+  const p = x.split('-')[0];
+  return LANGS.includes(p) ? p : null;
+}
+function pickLang(){
+  let q = null; try{ q = new URLSearchParams(location.search).get('lang') }catch(e){}
+  for (const c of [q, load('lang'), ...(navigator.languages || [navigator.language])]){
+    const n = norm(c); if (n) return n;
+  }
+  return 'en';
+}
+// 클럽 선호 언어 코드 → 지금 화면 언어로 된 이름
+function langName(code){
+  if (!code) return '';
+  try{ const s = dn && dn.of(code); if (s) return s }catch(e){}
+  return code;
+}
+// 화면 언어를 클럽 언어 코드로(한국어 화면이면 한국어 클럽 칩)
+const clubLangOf = l => l;
 
 function clubName(u){ return u[3] >= 0 ? D.clubs[u[3]][1] : (u[4] || '') }
 function langTag(code){
   if (!code) return '';
-  return `<span class="lang${code === 'ko' ? ' ko' : ''}">${esc(LANG[code] || code)}</span>`;
+  return `<span class="lang${code === 'ko' ? ' ko' : ''}">${esc(langName(code))}</span>`;
 }
 
 function chipsFor(){
-  if (view === 'users') return [['all','전체'],['ko','한국어 클럽'],['noclub','클럽 없음']];
+  if (view === 'users') return [['all', S.all], ['mine', S.myClubs(langName(clubLangOf(L)))], ['noclub', S.noclub]];
   const c = {}; D.clubs.forEach(x => { if (x[4]) c[x[4]] = (c[x[4]] || 0) + 1 });
-  const langs = Object.keys(c).sort((a, b) => (b === 'ko') - (a === 'ko') || c[b] - c[a]).slice(0, 9);
-  return [['all','전체'], ...langs.map(l => [l, LANG[l] || l])];
+  const me = clubLangOf(L);
+  const langs = Object.keys(c).sort((a, b) => (b === me) - (a === me) || c[b] - c[a]).slice(0, 9);
+  return [['all', S.all], ...langs.map(l => [l, langName(l)])];
 }
 
 function renderChips(){
@@ -160,9 +374,10 @@ function renderChips(){
 function rows(){
   const q = $('q').value.trim().toLowerCase();
   if (view === 'users'){
+    const me = clubLangOf(L);
     return D.users.filter(u =>
       (club < 0 || u[3] === club) &&
-      (chip === 'all' || (chip === 'ko' ? u[3] >= 0 && D.clubs[u[3]][4] === 'ko' : !clubName(u))) &&
+      (chip === 'all' || (chip === 'mine' ? u[3] >= 0 && D.clubs[u[3]][4] === me : !clubName(u))) &&
       (!q || u[1].toLowerCase().includes(q) || clubName(u).toLowerCase().includes(q)));
   }
   return D.clubs.map((c, i) => [c, i]).filter(([c]) =>
@@ -173,37 +388,37 @@ function rk(r){ return `<div class="rk${r <= 3 ? ' r' + r : ''}">${r}</div>` }
 
 function membersOf(i){
   const m = D.users.filter(u => u[3] === i);
-  if (!m.length) return `<div class="members">랭킹(트로피 ${fmt(D.min_trophy)} 이상)에 든 멤버가 없습니다.</div>`;
-  return `<div class="members">랭킹에 든 멤버 ${m.length}명<ol>${m.slice(0, 30).map(u =>
-    `<li><span><em>${u[0]}위</em>${esc(u[1])}</span><span>${fmt(u[2])}</span></li>`).join('')}</ol>${
-    m.length > 30 ? `<a data-club="${i}" style="cursor:pointer;text-decoration:underline">전체 ${m.length}명 보기</a>` : ''}</div>`;
+  if (!m.length) return `<div class="members">${esc(S.memNone(fmt(D.min_trophy)))}</div>`;
+  return `<div class="members">${esc(S.memIn(fmt(m.length)))}<ol>${m.slice(0, 30).map(u =>
+    `<li><span><em>${esc(S.rk(u[0]))}</em>${esc(u[1])}</span><span>${fmt(u[2])}</span></li>`).join('')}</ol>${
+    m.length > 30 ? `<a data-club="${i}" style="cursor:pointer;text-decoration:underline">${esc(S.memAll(fmt(m.length)))}</a>` : ''}</div>`;
 }
 
 function render(){
   const list = rows();
   const part = list.slice(0, shown);
-  $('count').textContent = ($('q').value.trim() || club >= 0 || chip !== 'all')
-    ? `${fmt(list.length)}${view === 'users' ? '명' : '개'} 찾음` : '';
+  const isU = view === 'users';
+  $('count').textContent = ($('q').value.trim() || club >= 0 || chip !== 'all') ? S.found(fmt(list.length), isU) : '';
   let h = '';
-  if (view === 'users'){
+  if (isU){
     h = part.map(u => {
       const cn = clubName(u);
-      const c = cn ? (u[3] >= 0 ? `<a data-club="${u[3]}" title="${esc(cn)}">${esc(cn)}</a>` : `<span title="${esc(cn)}">${esc(cn)}</span>`) : '없음';
+      const c = cn ? (u[3] >= 0 ? `<a data-club="${u[3]}" title="${esc(cn)}">${esc(cn)}</a>` : `<span title="${esc(cn)}">${esc(cn)}</span>`) : esc(S.none);
       return `<div class="row u">${rk(u[0])}<div class="n" title="${esc(u[1])}">${esc(u[1])}</div>
         <div class="cl${cn ? '' : ' none'}">${c}</div><div class="t">${fmt(u[2])}</div></div>`;
     }).join('');
-    if (h) h = `<div class="row u head" aria-hidden="true"><div class="rk">순위</div><div>닉네임</div><div>클럽</div><div style="text-align:right">트로피</div></div>` + h;
+    if (h) h = `<div class="row u head" aria-hidden="true"><div class="rk">${esc(S.hRank)}</div><div>${esc(S.hName)}</div><div>${esc(S.hClub)}</div><div style="text-align:right">${esc(S.hTrophy)}</div></div>` + h;
   } else {
     h = part.map(([c, i]) => `<div class="row club" tabindex="0" data-open="${i}" aria-expanded="${open.has(i)}">${rk(c[0])}
-      <div class="nm"><div class="n">${esc(c[1])}</div><div class="c">멤버 ${c[3]}명${langTag(c[4])}</div></div>
-      <div class="val">${fmt(c[2])}<small>총 트로피</small></div>${open.has(i) ? membersOf(i) : ''}</div>`).join('');
+      <div class="nm"><div class="n">${esc(c[1])}</div><div class="c">${esc(S.members(fmt(c[3])))}${langTag(c[4])}</div></div>
+      <div class="val">${fmt(c[2])}<small>${esc(S.total)}</small></div>${open.has(i) ? membersOf(i) : ''}</div>`).join('');
   }
-  $('list').innerHTML = h || '<div class="empty">맞는 결과가 없습니다.</div>';
+  $('list').innerHTML = h || `<div class="empty">${esc(S.noMatch)}</div>`;
   $('more').hidden = list.length <= shown;
-  $('more').textContent = `더 보기 (${fmt(Math.min(PAGE, list.length - shown))}${view === 'users' ? '명' : '개'})`;
+  $('more').textContent = S.more(fmt(Math.min(PAGE, list.length - shown)), isU);
   $('qx').style.display = $('q').value ? 'block' : 'none';
-  $('note').style.display = view === 'users' ? 'block' : 'none';
-  const f = view === 'users' && club >= 0;
+  $('note').style.display = isU ? 'block' : 'none';
+  const f = isU && club >= 0;
   $('filter').style.display = f ? 'flex' : 'none';
   if (f) $('fname').textContent = D.clubs[club][1];
 }
@@ -213,7 +428,7 @@ function setView(v){
   if (v === 'clubs') club = -1;
   $('t-users').setAttribute('aria-selected', v === 'users');
   $('t-clubs').setAttribute('aria-selected', v === 'clubs');
-  $('q').placeholder = v === 'users' ? '유저 또는 클럽 이름 검색' : '클럽 이름 검색';
+  $('q').placeholder = v === 'users' ? S.phUsers : S.phClubs;
   store('tab', v);
   renderChips(); render();
 }
@@ -224,6 +439,45 @@ function showClub(i){
   chip = 'all'; renderChips(); shown = PAGE; render(); window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
+function when(t){
+  try{
+    return new Intl.DateTimeFormat(L, {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date(t * 1000));
+  }catch(e){ return new Date(t * 1000).toLocaleString() }
+}
+function ago(t){
+  const m = Math.max(1, Math.round(Date.now() / 60000 - t / 60));
+  try{
+    const r = new Intl.RelativeTimeFormat(L, {numeric:'always'});
+    return m < 60 ? r.format(-m, 'minute') : m < 1440 ? r.format(-Math.floor(m / 60), 'hour') : r.format(-Math.floor(m / 1440), 'day');
+  }catch(e){ return m + ' min' }
+}
+
+// 언어를 바꾸면 고정 문구와 목록을 모두 다시 그린다
+function applyLang(l){
+  L = l; S = T[l];
+  try{ dn = new Intl.DisplayNames([l], {type:'language'}) }catch(e){ dn = null }
+  document.documentElement.lang = l;
+  document.title = S.title;
+  $('lang').value = l;
+  $('h1t').textContent = S.title;
+  $('l-users').textContent = S.users;
+  $('l-clubs').textContent = S.clubs;
+  $('qx').setAttribute('aria-label', S.clear);
+  $('flabel').textContent = S.club;
+  $('fx').textContent = S.showAll;
+  $('q').placeholder = view === 'users' ? S.phUsers : S.phClubs;
+  if (!D){ if ($('loading')) $('loading').textContent = S.loading; $('meta').textContent = S.loading; return }
+  const [m1, m2] = S.updated(esc(when(D.at)), esc(ago(D.at))).split(' · ');
+  $('meta').innerHTML = m2 ? `${m1}<span class="sep"> · </span><span class="m2">${m2}</span>` : m1;
+  $('n-users').textContent = S.minT(fmt(D.min_trophy));
+  $('n-clubs').textContent = fmt(D.clubs.length);
+  $('note').innerHTML = S.note(fmt(D.min_trophy), fmt(D.users.length));
+  $('foot').innerHTML = S.foot(fmt(D.min_trophy), D.users.length >= D.limit, fmt(D.limit)).map(p => `<p>${esc(p)}</p>`).join('');
+  renderChips(); render();
+}
+
+$('lang').innerHTML = LANGS.map(l => `<option value="${l}">${T[l].name}</option>`).join('');
+$('lang').onchange = e => { store('lang', e.target.value); chip = 'all'; applyLang(e.target.value) };
 $('t-users').onclick = () => setView('users');
 $('t-clubs').onclick = () => setView('clubs');
 let tq;
@@ -240,11 +494,7 @@ $('list').onclick = e => {
 };
 $('list').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.open){ e.preventDefault(); e.target.click() } };
 
-function when(t){
-  const d = new Date((t + 9 * 3600) * 1000);
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
-}
+applyLang(pickLang());
 
 // 자료는 GitHub 저장소에서 바로 읽는다(매시간 커밋돼도 Render가 다시 배포할 필요 없게). 안 되면 같은 폴더의 사본.
 const RAW = 'https://raw.githubusercontent.com/jinavav15000-star/tankaboom-rank/main/data.json';
@@ -254,22 +504,12 @@ getJson(RAW + bust)
   .catch(() => getJson('data.json' + bust))
   .then(d => {
     D = d;
-    const ago = Math.max(0, Math.round(Date.now() / 60000 - d.at / 60));
-    const agoTxt = ago < 1 ? '방금' : ago < 60 ? `${ago}분 전` : ago < 1440 ? `${Math.floor(ago / 60)}시간 전` : `${Math.floor(ago / 1440)}일 전`;
-    $('meta').innerHTML = `마지막 갱신 <b>${when(d.at)}</b> (${agoTxt}) · 1시간마다 자동으로 새 순위로 바뀝니다`;
-    $('n-users').textContent = `트로피 ${fmt(d.min_trophy)} 이상`;
-    $('note').innerHTML = `트로피 <b>${fmt(d.min_trophy)} 이상</b> 유저 <b>${fmt(d.users.length)}명</b>을 트로피 순으로 보여 줍니다.`;
-    $('n-clubs').textContent = fmt(d.clubs.length);
-    const full = d.users.length >= d.limit;
-    $('foot').innerHTML = `
-      <p>유저 랭킹은 트로피 ${fmt(d.min_trophy)} 이상 유저를 트로피 순으로 보여 줍니다${full ? ` (상위 ${fmt(d.limit)}명까지)` : ''}. 트로피가 같으면 같은 순위입니다.</p>
-      <p>클럽 랭킹은 게임 공식 순위가 아니라, 모은 클럽을 총 트로피 순으로 매긴 것입니다. 아직 못 찾은 클럽은 빠져 있을 수 있습니다.</p>
-      <p>봇 계정과 봇으로만 이루어진 클럽은 뺐습니다. 클럽을 누르면 랭킹에 든 멤버를 볼 수 있습니다.</p>`;
-    const t = load('tab'); setView(t === 'clubs' ? 'clubs' : 'users');
+    const t = load('tab'); view = t === 'clubs' ? 'clubs' : 'users';
+    applyLang(L); setView(view);
   })
   .catch(() => {
-    $('meta').textContent = '자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.';
-    $('list').innerHTML = '<div class="empty">자료를 불러오지 못했습니다.</div>';
+    $('meta').textContent = S.err;
+    $('list').innerHTML = `<div class="empty">${esc(S.errShort)}</div>`;
   });
 </script>
 </body>
