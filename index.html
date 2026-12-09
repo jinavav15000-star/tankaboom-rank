@@ -125,10 +125,15 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-list{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
 .row.m{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:9px 14px}
 .row.m .rk{font-weight:600;font-size:13px}
-.m .n{min-width:0;display:flex;align-items:baseline;gap:6px;font-weight:600}
-.m .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .n{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;font-weight:600}
+.m .n span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* 12-09 좁으면 배지가 이름 아래 줄로 */
 .m .gr{flex:none;font-style:normal;font-size:11px;font-weight:600;color:var(--accent-ink);background:var(--accent);padding:1px 6px;border-radius:5px}
 .m .t{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+/* 12-09 클럽 직급(게임 ClanMemberType): 3 클럽 리더, 2 부리더, 1 시니어, 0 멤버 */
+.m .role{flex:none;font-style:normal;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--sub)}
+.m .role.r3{background:var(--gold);border-color:var(--gold);color:#1b1400}
+.m .role.r2{background:var(--silver);border-color:var(--silver);color:#11161d}
+.m .role.r1{background:var(--soft);border-color:var(--bronze);color:var(--ink)}
 @media (max-width:600px){
   .sheet{align-items:flex-end}
   .sh-box{width:100%;max-height:86vh;border-radius:18px 18px 0 0;border-bottom:0}
@@ -314,16 +319,16 @@ const T = {
     err:'Veriler yüklenemedi. Lütfen biraz sonra yenileyin.', errShort:'Veriler yüklenemedi.'},
 };
 const EXTRA = {
-  ko:{close:'닫기', inRank:r => `랭킹 ${r}위`, noKnown:'알려진 멤버가 없습니다.'},
-  en:{close:'Close', inRank:r => `#${r} overall`, noKnown:'No known members.'},
-  ja:{close:'閉じる', inRank:r => `総合${r}位`, noKnown:'判明しているメンバーはいません。'},
-  'zh-Hans':{close:'关闭', inRank:r => `总榜第${r}名`, noKnown:'暂无已知成员。'},
-  'zh-Hant':{close:'關閉', inRank:r => `總榜第${r}名`, noKnown:'暫無已知成員。'},
-  ru:{close:'Закрыть', inRank:r => `#${r} в рейтинге`, noKnown:'Нет известных участников.'},
-  es:{close:'Cerrar', inRank:r => `#${r} general`, noKnown:'No hay miembros conocidos.'},
-  fr:{close:'Fermer', inRank:r => `#${r} au général`, noKnown:'Aucun membre connu.'},
-  de:{close:'Schließen', inRank:r => `#${r} gesamt`, noKnown:'Keine bekannten Mitglieder.'},
-  tr:{close:'Kapat', inRank:r => `Genel #${r}`, noKnown:'Bilinen üye yok.'},
+  ko:{roles:["멤버", "시니어", "부리더", "클럽 리더"], close:'닫기', inRank:r => `랭킹 ${r}위`, noKnown:'알려진 멤버가 없습니다.'},
+  en:{roles:["Member", "Senior", "Vice Leader", "Club Leader"], close:'Close', inRank:r => `#${r} overall`, noKnown:'No known members.'},
+  ja:{roles:["メンバー", "シニア", "副リーダー", "クラブリーダー"], close:'閉じる', inRank:r => `総合${r}位`, noKnown:'判明しているメンバーはいません。'},
+  'zh-Hans':{roles:["成员", "资深成员", "副会长", "俱乐部会长"], close:'关闭', inRank:r => `总榜第${r}名`, noKnown:'暂无已知成员。'},
+  'zh-Hant':{roles:["成員", "資深成員", "副會長", "俱樂部會長"], close:'關閉', inRank:r => `總榜第${r}名`, noKnown:'暫無已知成員。'},
+  ru:{roles:["Участник", "Ветеран", "Вице-капитан", "Капитан клуба"], close:'Закрыть', inRank:r => `#${r} в рейтинге`, noKnown:'Нет известных участников.'},
+  es:{roles:["Miembro", "Sénior", "Vicelíder", "Líder del club"], close:'Cerrar', inRank:r => `#${r} general`, noKnown:'No hay miembros conocidos.'},
+  fr:{roles:["Membre", "Sénior", "Chef adjoint", "Chef de Club"], close:'Fermer', inRank:r => `#${r} au général`, noKnown:'Aucun membre connu.'},
+  de:{roles:["Mitglied", "Langzeitmitglied", "Stellvertretender Leiter", "Clubleiter"], close:'Schließen', inRank:r => `#${r} gesamt`, noKnown:'Keine bekannten Mitglieder.'},
+  tr:{roles:["Üye", "Kıdemli", "Lider Yardımcısı", "Kulüp Lideri"], close:'Kapat', inRank:r => `Genel #${r}`, noKnown:'Bilinen üye yok.'},
 };
 Object.keys(EXTRA).forEach(k => Object.assign(T[k], EXTRA[k]));
 const LANGS = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant', 'ru', 'es', 'fr', 'de', 'tr'];
@@ -502,9 +507,10 @@ function sheetBody(i){
   const list = membersFor(i);
   if (!list.length) return `<div class="empty">${esc(S.noKnown)}</div>`;
   return `<div class="row m head" aria-hidden="true"><div class="rk">${esc(S.hRank)}</div><div>${esc(S.hName)}</div><div style="text-align:right">${esc(S.hTrophy)}</div></div>` +
-    list.map(([n, t], k) => {
+    list.map(([n, t, ro], k) => {
       const r = ranked.get(n);
-      return `<div class="row m"><div class="rk">${k + 1}</div><div class="n"><span title="${esc(n)}">${esc(n)}</span>${r ? `<em class="gr">${esc(S.inRank(fmt(r)))}</em>` : ''}</div><div class="t">${fmt(t)}</div></div>`;
+      const role = ro > 0 ? `<em class="role r${ro}">${esc(S.roles[ro] || '')}</em>` : '';   // 일반 멤버(0)와 아직 못 받은 클럽(null)은 배지 없음
+      return `<div class="row m"><div class="rk">${k + 1}</div><div class="n"><span title="${esc(n)}">${esc(n)}</span>${role}${r ? `<em class="gr">${esc(S.inRank(fmt(r)))}</em>` : ''}</div><div class="t">${fmt(t)}</div></div>`;
     }).join('');
 }
 function drawSheet(){
