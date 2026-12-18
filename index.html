@@ -141,6 +141,31 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sh-head{padding-top:8px}
 }
 .langsel select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* 12-19 비밀번호 메뉴(온라인·접속 상태) */
+.lockb{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--sub);cursor:pointer;padding:0}
+.lockb.open{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.lockb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tab[hidden]{display:none}
+@media (max-width:520px){.tabs.four{gap:3px}.tabs.four .tab{font-size:14px}.tabs.four #n-users{display:none}}
+.pw-box{padding:18px 16px 20px;display:grid;gap:12px}
+.pw-box h2{margin:0;font-size:17px}
+.pw-box p{margin:0;font-size:13px;color:var(--sub)}
+.pw-box input{width:100%;font:inherit;font-size:20px;letter-spacing:6px;text-align:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.pw-box input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.pw-row{display:flex;gap:8px}
+.pw-row button{flex:1;font:inherit;font-weight:600;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.pw-row button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pw-err{color:#d4483b;font-size:13px;min-height:1em}
+.ost{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub);white-space:nowrap}
+.ost.lobby{color:var(--ink)}
+.ost.matching{background:var(--accent-bg);border-color:var(--accent);color:var(--ink)}
+.ost.ingame,.ost.result{background:#1f9d5b;border-color:#1f9d5b;color:#fff}
+.ost.offline{border-style:dashed;opacity:.8}
+.row.off{opacity:.55}
+.osum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin:0 2px 10px}
+.osum b{color:var(--ink)}
+.osum .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f9d5b;margin-right:5px;vertical-align:1px}
+.osum .live.stop{background:var(--sub)}
 @media (max-width:420px){
   .langsel select{font-size:13px;padding:6px 24px 6px 28px;max-width:118px}
   .langsel .globe{left:8px}
@@ -151,7 +176,7 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 <body>
 <div class="wrap">
   <header>
-    <h1><span class="dot"></span><span id="h1t">탱크어붐 랭킹</span></h1>
+    <h1><span class="dot"></span><span id="h1t">탱크어붐 랭킹</span><button class="lockb" id="lockb" type="button" aria-label="Online"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="lockp" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></h1>
     <label class="langsel">
       <svg class="globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
       <select id="lang" aria-label="Language"></select>
@@ -163,6 +188,8 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-users" aria-selected="true"><span id="l-users">유저</span> <small id="n-users"></small></button>
     <button class="tab" role="tab" id="t-clubs" aria-selected="false"><span id="l-clubs">클럽</span> <small id="n-clubs"></small></button>
+    <button class="tab" role="tab" id="t-online" aria-selected="false" hidden><span id="l-online">온라인</span> <small id="n-online"></small></button>
+    <button class="tab" role="tab" id="t-status" aria-selected="false" hidden><span id="l-status">접속 상태</span> <small id="n-status"></small></button>
   </div>
 
   <div class="tools">
@@ -175,6 +202,7 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   <div class="note" id="note"></div>
   <div class="filter" id="filter"><span id="flabel">클럽</span><b id="fname"></b><button id="fx">전체 보기</button></div>
 
+  <div class="osum" id="osum" hidden></div>
   <div class="count" id="count"></div>
   <div class="list" id="list"><div class="empty" id="loading">불러오는 중…</div></div>
   <button class="more" id="more" hidden></button>
@@ -191,6 +219,20 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       <button class="sh-x" id="sh-x" data-close>×</button>
     </div>
     <div class="sh-list" id="sh-list"></div>
+  </div>
+</div>
+
+<div class="sheet" id="pw" hidden role="dialog" aria-modal="true" aria-labelledby="pw-t">
+  <div class="sh-bg" data-pwclose></div>
+  <div class="sh-box">
+    <div class="sh-grip" data-pwclose aria-hidden="true"></div>
+    <form class="pw-box" id="pw-form" autocomplete="off">
+      <h2 id="pw-t"></h2>
+      <p id="pw-d"></p>
+      <input id="pw-in" type="password" inputmode="numeric" maxlength="12" autocomplete="off">
+      <div class="pw-err" id="pw-err" role="alert"></div>
+      <div class="pw-row"><button type="button" id="pw-no" data-pwclose></button><button type="submit" class="go" id="pw-go"></button></div>
+    </form>
   </div>
 </div>
 
@@ -400,6 +442,7 @@ function rows(){
 function rk(r){ return `<div class="rk${r <= 3 ? ' r' + r : ''}">${r}</div>` }
 
 function render(){
+  if (view === 'online' || view === 'status') return oRender();
   const list = rows();
   const part = list.slice(0, shown);
   const isU = view === 'users';
@@ -429,10 +472,17 @@ function render(){
 }
 
 function setView(v){
+  if ((v === 'online' || v === 'status') && !otok()) v = 'users';
   view = v; shown = PAGE; chip = 'all';
   if (v === 'clubs') club = -1;
   $('t-users').setAttribute('aria-selected', v === 'users');
   $('t-clubs').setAttribute('aria-selected', v === 'clubs');
+  $('t-online').setAttribute('aria-selected', v === 'online');
+  $('t-status').setAttribute('aria-selected', v === 'status');
+  const on = v === 'online' || v === 'status';
+  document.querySelector('.tools').style.display = on ? 'none' : '';
+  $('osum').hidden = !on;
+  if (on){ store('tab', v); $('note').style.display = 'none'; $('filter').style.display = 'none'; $('count').textContent = ''; $('more').hidden = true; oRender(); oTick(true); return }
   $('q').placeholder = v === 'users' ? S.phUsers : S.phClubs;
   store('tab', v);
   renderChips(); render();
@@ -462,6 +512,7 @@ function applyLang(l){
   $('h1t').textContent = S.title;
   $('l-users').textContent = S.users;
   $('l-clubs').textContent = S.clubs;
+  oLang();
   $('qx').setAttribute('aria-label', S.clear);
   $('flabel').textContent = S.club;
   $('fx').textContent = S.showAll;
@@ -479,6 +530,113 @@ $('lang').innerHTML = LANGS.map(l => `<option value="${l}">${T[l].name}</option>
 $('lang').onchange = e => { store('lang', e.target.value); chip = 'all'; applyLang(e.target.value) };
 $('t-users').onclick = () => setView('users');
 $('t-clubs').onclick = () => setView('clubs');
+$('t-online').onclick = () => setView('online');
+$('t-status').onclick = () => setView('status');
+
+// ---- 12-19 비밀번호 메뉴: 랭킹 500위 안 유저의 지금 접속 상태(15초마다). 비밀번호는 서버가 확인한다 ----
+const OAPI = load('oapi') || 'https://jinavav15000-star--tabstats-web.us-east.modal.run';   // oapi: 로컬 시험용
+const O = {
+  ko: {btn:'온라인 메뉴', title:'온라인 메뉴', desc:'비밀번호를 넣으면 랭킹 500위 안 유저의 지금 접속 상태를 볼 수 있습니다.',
+    ok:'확인', cancel:'닫기', wrong:'비밀번호가 맞지 않습니다.', locked:'여러 번 틀려 잠시 잠겼습니다. 10분쯤 뒤 다시 시도하세요.', fail:'서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.',
+    openT:'온라인 메뉴가 열려 있습니다', openD:'이 기기에서 잠그면 다시 비밀번호를 넣어야 합니다.', lock:'잠그기',
+    online:'온라인', status:'접속 상태', st:{lobby:'로비', matching:'매칭 중', ingame:'게임 중', result:'결과 화면', offline:'접속 안 함'},
+    sum:(n, t) => `500위 안 <b>${n}명</b> 접속 중`, inGame:n => `게임 중 ${n}`, matching:n => `매칭 중 ${n}`, lobby:n => `로비 ${n}`,
+    at:t => `${t} 확인 · 15초마다`, idle:'화면을 10분 넘게 만지지 않아 멈췄습니다. 화면을 누르면 다시 확인합니다.',
+    why:{collect:'매시 정각부터 15분까지는 정각 수집 때문에 쉽니다.', botcrawl:'다른 수집 작업 중(매시 25~49분)이라 쉽니다.', pushed:'수집 계정이 다른 곳에서 접속해 10분 동안 쉽니다.', blocked:'수집 계정에 로그인하지 못해 확인할 수 없습니다.', error:'게임 서버에 연결하지 못했습니다.'},
+    last:t => `아래는 ${t}에 확인한 결과입니다.`, noneOn:'지금 접속 중인 랭커가 없습니다.', wait:'확인 중…'},
+  en: {btn:'Online menu', title:'Online menu', desc:'Enter the password to see who in the top 500 is online right now.',
+    ok:'OK', cancel:'Close', wrong:'Wrong password.', locked:'Too many wrong tries. Try again in about 10 minutes.', fail:'Could not reach the server. Try again shortly.',
+    openT:'The online menu is open', openD:'If you lock it on this device, you will need the password again.', lock:'Lock',
+    online:'Online', status:'Status', st:{lobby:'Lobby', matching:'Matching', ingame:'In game', result:'Results', offline:'Offline'},
+    sum:(n, t) => `<b>${n}</b> of the top 500 online`, inGame:n => `In game ${n}`, matching:n => `Matching ${n}`, lobby:n => `Lobby ${n}`,
+    at:t => `Checked ${t} · every 15s`, idle:'Paused after 10 minutes without activity. Tap the page to resume.',
+    why:{collect:'Paused from :00 to :15 each hour for the hourly update.', botcrawl:'Paused during another data job (:25 to :49).', pushed:'Paused for 10 minutes: the data account signed in elsewhere.', blocked:'The data account cannot sign in.', error:'Could not reach the game server.'},
+    last:t => `Showing results from ${t}.`, noneOn:'No ranked players are online right now.', wait:'Checking…'},
+};
+const OS = () => O[L] || O.en;
+const otok = () => load('otok');
+let OD = null, oTimer = null, oAct = Date.now(), oBusy = false;
+for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, () => { const was = Date.now() - oAct > 600000; oAct = Date.now(); if (was) oTick() }, {passive: true});
+function oLang(){
+  const o = OS();
+  $('l-online').textContent = o.online; $('l-status').textContent = o.status;
+  $('lockb').setAttribute('aria-label', o.btn); $('lockb').title = o.btn;
+  const open = !!otok();
+  $('lockb').classList.toggle('open', open);
+  $('lockp').setAttribute('d', open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4');
+  $('t-online').hidden = $('t-status').hidden = !open;
+  document.querySelector('.tabs').classList.toggle('four', open);
+  if (!$('pw').hidden) pwDraw();
+}
+let pwMode = 'login';
+function pwDraw(){
+  const o = OS(), login = pwMode === 'login';
+  $('pw-t').textContent = login ? o.title : o.openT;
+  $('pw-d').textContent = login ? o.desc : o.openD;
+  $('pw-in').hidden = !login;
+  $('pw-go').textContent = login ? o.ok : o.lock;
+  $('pw-no').textContent = o.cancel;
+}
+function pwOpen(){
+  pwMode = otok() ? 'open' : 'login';
+  $('pw-err').textContent = ''; $('pw-in').value = '';
+  pwDraw(); $('pw').hidden = false;
+  setTimeout(() => (pwMode === 'login' ? $('pw-in') : $('pw-go')).focus(), 50);
+}
+function pwClose(){ $('pw').hidden = true }
+$('lockb').onclick = pwOpen;
+$('pw').onclick = e => { if (e.target.closest('[data-pwclose]')) pwClose() };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pw').hidden) pwClose() });
+$('pw-form').onsubmit = async e => {
+  e.preventDefault();
+  const o = OS();
+  if (pwMode === 'open'){ store('otok'); OD = null; oLang(); pwClose(); if (view === 'online' || view === 'status') setView('users'); return }
+  const pw = $('pw-in').value.trim(); if (!pw) return;
+  $('pw-go').disabled = true; $('pw-err').textContent = '';
+  try{
+    const r = await fetch(OAPI + '/pub/online/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pw})});
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.token){ store('otok', d.token); oLang(); pwClose(); setView('online'); }
+    else $('pw-err').textContent = r.status === 429 ? o.locked : r.status === 401 ? o.wrong : o.fail;
+  }catch(err){ $('pw-err').textContent = o.fail }
+  $('pw-go').disabled = false;
+};
+async function oTick(first){
+  if (view !== 'online' && view !== 'status') return;
+  const idle = Date.now() - oAct > 600000;
+  if (!first && (document.visibilityState !== 'visible' || idle)) return oRender();
+  if (oBusy) return; oBusy = true;
+  try{
+    const r = await fetch(OAPI + '/pub/online', {headers:{'X-Online-Token': otok() || ''}});
+    if (r.status === 401){ store('otok'); OD = null; oLang(); setView('users'); pwOpen(); return }
+    OD = await r.json();
+  }catch(e){ OD = {...(OD || {}), paused:'error'} }
+  finally{ oBusy = false }
+  oRender();
+}
+function oRender(){
+  if (view !== 'online' && view !== 'status') return;
+  const o = OS(), d = OD || {};
+  const idle = Date.now() - oAct > 600000;
+  const t = d.at ? new Date(d.at * 1000).toLocaleTimeString(L, {hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}) : '';
+  const board = d.board || [];
+  const on = board.filter(u => u.state !== 'offline');
+  const c = d.counts || {};
+  const notes = [];
+  if (idle) notes.push(o.idle);
+  if (d.paused) notes.push(o.why[d.paused] || o.why.error);
+  if (d.paused && d.at) notes.push(o.last(t));
+  $('n-online').textContent = d.board ? fmt(on.length) : '';
+  $('osum').innerHTML = d.board
+    ? `<span><span class="live${d.paused || idle ? ' stop' : ''}"></span>${o.sum(fmt(on.length))}</span><span>${esc(o.inGame(fmt((c.ingame || 0) + (c.result || 0))))}</span><span>${esc(o.matching(fmt(c.matching || 0)))}</span><span>${esc(o.lobby(fmt(c.lobby || 0)))}</span><span>${esc(o.at(t))}</span>${notes.length ? `<span>${esc(notes.join(' '))}</span>` : ''}`
+    : `<span>${esc(notes.join(' ') || o.wait)}</span>`;
+  const list = view === 'online' ? on : board;
+  if (!d.board){ $('list').innerHTML = `<div class="empty">${esc(notes.join(' ') || o.wait)}</div>`; return }
+  $('list').innerHTML = list.length ? list.map(u => `<div class="row${u.state === 'offline' ? ' off' : ''}">${rk(u.rank)}<div class="nm"><div class="n" title="${esc(u.username || '')}">${esc(u.username || '')}</div><div class="c">${esc(u.clan_name || S.none)} · ${fmt(u.trophy || 0)}</div></div><span class="ost ${u.state}">${esc(o.st[u.state] || '')}</span></div>`).join('')
+    : `<div class="empty">${esc(o.noneOn)}</div>`;
+}
+setInterval(oTick, 15000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') oTick() });
 let tq;
 $('q').oninput = () => { clearTimeout(tq); tq = setTimeout(() => { shown = PAGE; render() }, 120) };
 $('qx').onclick = () => { $('q').value = ''; shown = PAGE; render(); $('q').focus() };
@@ -546,7 +704,7 @@ getJson(RAW + bust)
   .catch(() => getJson('data.json' + bust))
   .then(d => {
     D = d;
-    const t = load('tab'); view = t === 'clubs' ? 'clubs' : 'users';
+    const t = load('tab'); view = t === 'clubs' ? 'clubs' : (t === 'online' || t === 'status') && otok() ? t : 'users';
     applyLang(L); setView(view);
   })
   .catch(() => {
