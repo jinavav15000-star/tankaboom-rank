@@ -533,7 +533,7 @@ $('t-clubs').onclick = () => setView('clubs');
 $('t-online').onclick = () => setView('online');
 $('t-status').onclick = () => setView('status');
 
-// ---- 12-19 비밀번호 메뉴: 랭킹 500위 안 유저의 지금 접속 상태(15초마다). 비밀번호는 서버가 확인한다 ----
+// ---- 12-19 비밀번호 메뉴: 랭킹 500위 안 유저의 지금 접속 상태(5초마다). 비밀번호는 서버가 확인한다 ----
 const OAPI = load('oapi') || 'https://jinavav15000-star--tabstats-web.us-east.modal.run';   // oapi: 로컬 시험용
 const O = {
   ko: {btn:'온라인 메뉴', title:'온라인 메뉴', desc:'비밀번호를 넣으면 랭킹 500위 안 유저의 지금 접속 상태를 볼 수 있습니다.',
@@ -541,7 +541,7 @@ const O = {
     openT:'온라인 메뉴가 열려 있습니다', openD:'이 기기에서 잠그면 다시 비밀번호를 넣어야 합니다.', lock:'잠그기',
     online:'온라인', status:'접속 상태', st:{lobby:'로비', matching:'매칭 중', ingame:'게임 중', result:'결과 화면', offline:'접속 안 함'},
     sum:(n, t) => `500위 안 <b>${n}명</b> 접속 중`, inGame:n => `게임 중 ${n}`, matching:n => `매칭 중 ${n}`, lobby:n => `로비 ${n}`,
-    at:t => `${t} 확인 · 15초마다`, idle:'화면을 10분 넘게 만지지 않아 멈췄습니다. 화면을 누르면 다시 확인합니다.',
+    at:t => `${t} 확인 · 5초마다`, idle:'화면을 10분 넘게 만지지 않아 멈췄습니다. 화면을 누르면 다시 확인합니다.',
     why:{collect:'매시 정각부터 15분까지는 정각 수집 때문에 쉽니다.', botcrawl:'다른 수집 작업 중(매시 25~49분)이라 쉽니다.', pushed:'수집 계정이 다른 곳에서 접속해 10분 동안 쉽니다.', blocked:'수집 계정에 로그인하지 못해 확인할 수 없습니다.', error:'게임 서버에 연결하지 못했습니다.'},
     last:t => `아래는 ${t}에 확인한 결과입니다.`, noneOn:'지금 접속 중인 랭커가 없습니다.', wait:'확인 중…'},
   en: {btn:'Online menu', title:'Online menu', desc:'Enter the password to see who in the top 500 is online right now.',
@@ -549,7 +549,7 @@ const O = {
     openT:'The online menu is open', openD:'If you lock it on this device, you will need the password again.', lock:'Lock',
     online:'Online', status:'Status', st:{lobby:'Lobby', matching:'Matching', ingame:'In game', result:'Results', offline:'Offline'},
     sum:(n, t) => `<b>${n}</b> of the top 500 online`, inGame:n => `In game ${n}`, matching:n => `Matching ${n}`, lobby:n => `Lobby ${n}`,
-    at:t => `Checked ${t} · every 15s`, idle:'Paused after 10 minutes without activity. Tap the page to resume.',
+    at:t => `Checked ${t} · every 5s`, idle:'Paused after 10 minutes without activity. Tap the page to resume.',
     why:{collect:'Paused from :00 to :15 each hour for the hourly update.', botcrawl:'Paused during another data job (:25 to :49).', pushed:'Paused for 10 minutes: the data account signed in elsewhere.', blocked:'The data account cannot sign in.', error:'Could not reach the game server.'},
     last:t => `Showing results from ${t}.`, noneOn:'No ranked players are online right now.', wait:'Checking…'},
 };
@@ -635,7 +635,7 @@ function oRender(){
   $('list').innerHTML = list.length ? list.map(u => `<div class="row${u.state === 'offline' ? ' off' : ''}">${rk(u.rank)}<div class="nm"><div class="n" title="${esc(u.username || '')}">${esc(u.username || '')}</div><div class="c">${esc(u.clan_name || S.none)} · ${fmt(u.trophy || 0)}</div></div><span class="ost ${u.state}">${esc(o.st[u.state] || '')}</span></div>`).join('')
     : `<div class="empty">${esc(o.noneOn)}</div>`;
 }
-setInterval(oTick, 15000);
+setInterval(oTick, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') oTick() });
 let tq;
 $('q').oninput = () => { clearTimeout(tq); tq = setTimeout(() => { shown = PAGE; render() }, 120) };
