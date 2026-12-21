@@ -166,6 +166,24 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .osum b{color:var(--ink)}
 .osum .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f9d5b;margin-right:5px;vertical-align:1px}
 .osum .live.stop{background:var(--sub)}
+/* 12-21 온라인 유저 정보 창 */
+.row.ou{cursor:pointer}
+.row.ou:hover{background:var(--soft)}
+.row.ou:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ui{padding:12px 14px 4px;display:grid;gap:12px}
+.ui-h{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--sub)}
+.ui-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.ui-kpi div{background:var(--soft);border-radius:10px;padding:9px 11px;min-width:0}
+.ui-kpi small{display:block;font-size:12px;color:var(--sub)}
+.ui-kpi b{display:block;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ui-tags{display:flex;flex-wrap:wrap;gap:5px;font-size:13px}
+.ui-tags span{border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.ui-note{font-size:12px;color:var(--sub)}
+.ui-club{padding:12px 14px 8px;border-top:1px solid var(--line);margin-top:8px;display:grid;gap:3px}
+.ui-club .cn{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.ui-club .cs{font-size:13px;color:var(--sub)}
+.row.m.me{background:var(--accent-bg)}
+.m .ost{font-size:11px;padding:1px 7px}
 @media (max-width:420px){
   .langsel select{font-size:13px;padding:6px 24px 6px 28px;max-width:118px}
   .langsel .globe{left:8px}
@@ -219,6 +237,19 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       <button class="sh-x" id="sh-x" data-close>×</button>
     </div>
     <div class="sh-list" id="sh-list"></div>
+  </div>
+</div>
+
+<div class="sheet" id="usr" hidden role="dialog" aria-modal="true" aria-labelledby="us-name">
+  <div class="sh-bg" data-uclose></div>
+  <div class="sh-box">
+    <div class="sh-grip" data-uclose aria-hidden="true"></div>
+    <div class="sh-head">
+      <div id="us-rk" class="rk"></div>
+      <div class="sh-t"><h2 id="us-name"></h2><div class="sh-sub" id="us-sub"></div></div>
+      <button class="sh-x" id="us-x" data-uclose>×</button>
+    </div>
+    <div class="sh-list" id="us-list"></div>
   </div>
 </div>
 
@@ -523,7 +554,7 @@ function applyLang(l){
   $('n-users').textContent = S.minT(fmt(D.min_trophy));
   $('n-clubs').textContent = fmt(D.clubs.length);
   $('note').innerHTML = S.note(fmt(D.min_trophy));
-  renderChips(); render(); drawSheet();
+  renderChips(); render(); drawSheet(); drawUser();
 }
 
 $('lang').innerHTML = LANGS.map(l => `<option value="${l}">${T[l].name}</option>`).join('');
@@ -543,7 +574,11 @@ const O = {
     sum:(n, t) => `500위 안 <b>${n}명</b> 접속 중`, inGame:n => `게임 중 ${n}`, matching:n => `매칭 중 ${n}`, lobby:n => `로비 ${n}`,
     at:t => `${t} 확인 · 5초마다`, idle:'화면을 10분 넘게 만지지 않아 멈췄습니다. 화면을 누르면 다시 확인합니다.',
     why:{collect:'매시 정각부터 15분까지는 정각 수집 때문에 쉽니다.', botcrawl:'다른 수집 작업 중(매시 25~49분)이라 쉽니다.', pushed:'수집 계정이 다른 곳에서 접속해 10분 동안 쉽니다.', blocked:'수집 계정에 로그인하지 못해 확인할 수 없습니다.', error:'게임 서버에 연결하지 못했습니다.'},
-    last:t => `아래는 ${t}에 확인한 결과입니다.`, noneOn:'지금 접속 중인 랭커가 없습니다.', wait:'확인 중…'},
+    last:t => `아래는 ${t}에 확인한 결과입니다.`, noneOn:'지금 접속 중인 랭커가 없습니다.', wait:'확인 중…',
+    recH:'대표 전차 기록', mainTank:'대표 전차', tankTrophy:'전차 트로피', battles:'이 전차 판수', winRate:'이 전차 승률', kills:'이 전차 격파',
+    noRec:'대표 전차 기록을 아직 받지 못했습니다.', recAt:t => `대표 전차 기록 ${t} 기준`, seen:'확인한 전차', past:'이전 이름',
+    club:'클럽', noClub:'클럽에 들어 있지 않습니다.', noMembers:'이 클럽의 멤버 명단을 아직 받지 못했습니다.', listAt:t => `멤버 명단 ${t} 기준`,
+    clubRank:n => `클럽 ${n}위`, bot:'봇', gone:'이 유저를 찾지 못했습니다. 순위가 막 바뀌었을 수 있습니다.'},
   en: {btn:'Online menu', title:'Online menu', desc:'Enter the password to see who in the top 500 is online right now.',
     ok:'OK', cancel:'Close', wrong:'Wrong password.', locked:'Too many wrong tries. Try again in about 10 minutes.', fail:'Could not reach the server. Try again shortly.',
     openT:'The online menu is open', openD:'If you lock it on this device, you will need the password again.', lock:'Lock',
@@ -551,7 +586,11 @@ const O = {
     sum:(n, t) => `<b>${n}</b> of the top 500 online`, inGame:n => `In game ${n}`, matching:n => `Matching ${n}`, lobby:n => `Lobby ${n}`,
     at:t => `Checked ${t} · every 5s`, idle:'Paused after 10 minutes without activity. Tap the page to resume.',
     why:{collect:'Paused from :00 to :15 each hour for the hourly update.', botcrawl:'Paused during another data job (:25 to :49).', pushed:'Paused for 10 minutes: the data account signed in elsewhere.', blocked:'The data account cannot sign in.', error:'Could not reach the game server.'},
-    last:t => `Showing results from ${t}.`, noneOn:'No ranked players are online right now.', wait:'Checking…'},
+    last:t => `Showing results from ${t}.`, noneOn:'No ranked players are online right now.', wait:'Checking…',
+    recH:'Showcase tank record', mainTank:'Showcase tank', tankTrophy:'Tank trophies', battles:'Battles (this tank)', winRate:'Win rate (this tank)', kills:'Kills (this tank)',
+    noRec:'No showcase tank record yet.', recAt:t => `Showcase record as of ${t}`, seen:'Tanks seen', past:'Previous names',
+    club:'Club', noClub:'Not in a club.', noMembers:'The member list of this club has not been fetched yet.', listAt:t => `Member list as of ${t}`,
+    clubRank:n => `Club #${n}`, bot:'Bot', gone:'Could not find this player. The ranking may have just changed.'},
 };
 const OS = () => O[L] || O.en;
 const otok = () => load('otok');
@@ -632,7 +671,7 @@ function oRender(){
     : `<span>${esc(notes.join(' ') || o.wait)}</span>`;
   const list = view === 'online' ? on : board;
   if (!d.board){ $('list').innerHTML = `<div class="empty">${esc(notes.join(' ') || o.wait)}</div>`; return }
-  $('list').innerHTML = list.length ? list.map(u => `<div class="row${u.state === 'offline' ? ' off' : ''}">${rk(u.rank)}<div class="nm"><div class="n" title="${esc(u.username || '')}">${esc(u.username || '')}</div><div class="c">${esc(u.clan_name || S.none)} · ${fmt(u.trophy || 0)}</div></div><span class="ost ${u.state}">${esc(o.st[u.state] || '')}</span></div>`).join('')
+  $('list').innerHTML = list.length ? list.map(u => `<div class="row ou${u.state === 'offline' ? ' off' : ''}" tabindex="0" role="button" data-orank="${u.rank}">${rk(u.rank)}<div class="nm"><div class="n" title="${esc(u.username || '')}">${esc(u.username || '')}</div><div class="c">${esc(u.clan_name || S.none)} · ${fmt(u.trophy || 0)}</div></div><span class="ost ${u.state}">${esc(o.st[u.state] || '')}</span></div>`).join('')
     : `<div class="empty">${esc(o.noneOn)}</div>`;
 }
 setInterval(oTick, 5000);
@@ -643,8 +682,12 @@ $('qx').onclick = () => { $('q').value = ''; shown = PAGE; render(); $('q').focu
 $('fx').onclick = () => { club = -1; shown = PAGE; render() };
 $('more').onclick = () => { shown += PAGE; render() };
 $('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; chip = b.dataset.k; shown = PAGE; renderChips(); render() };
-$('list').onclick = e => { const a = e.target.closest('[data-club]'); if (a) openClub(+a.dataset.club) };
-$('list').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.club){ e.preventDefault(); openClub(+e.target.dataset.club) } };
+$('list').onclick = e => { const o = e.target.closest('[data-orank]'); if (o) return openUser(+o.dataset.orank); const a = e.target.closest('[data-club]'); if (a) openClub(+a.dataset.club) };
+$('list').onkeydown = e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (e.target.dataset.orank){ e.preventDefault(); openUser(+e.target.dataset.orank) }
+  else if (e.target.dataset.club){ e.preventDefault(); openClub(+e.target.dataset.club) }
+};
 
 // 클럽 창(11-29): 클럽을 누르면 그 클럽 전체 멤버. 멤버 자료(clubs.json)는 처음 누를 때 한 번만 받는다.
 const RAW_CLUBS = 'https://raw.githubusercontent.com/jinavav15000-star/tankaboom-rank/main/clubs.json';
@@ -693,6 +736,76 @@ function closeClub(){ if (history.state && history.state.club){ history.back() }
 window.addEventListener('popstate', () => { if (cur >= 0) hideSheet() });
 $('sheet').onclick = e => { if (e.target.closest('[data-close]')) closeClub() };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur >= 0) closeClub() });
+
+// 12-21 온라인 유저 정보 창: 누른 유저의 정보 + 그 유저 클럽의 멤버 목록(서버가 모아 둔 자료, 비밀번호 출입증 필요)
+let UD = null, uRank = 0, uReq = 0;
+const tName = t => t ? ((L === 'ko' ? t.ko : t.en) || t.ko || t.en || '#' + t.id) : '—';
+const uDate = ts => ts ? new Date(ts * 1000).toLocaleDateString(L, {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}) : '';
+function drawUser(){
+  if (!uRank) return;
+  const o = OS(), d = UD;
+  $('us-rk').className = `rk${uRank <= 3 ? ' r' + uRank : ''}`; $('us-rk').textContent = uRank;
+  $('us-x').setAttribute('aria-label', S.close);
+  const row = ((OD && OD.board) || []).find(u => u.rank === uRank) || {};
+  const u = (d && d.user) || row;
+  $('us-name').textContent = u.username || '';
+  const st = u.state || row.state;
+  $('us-sub').innerHTML = `${st ? `<span class="ost ${st}">${esc(o.st[st] || '')}</span> ` : ''}${esc(S.hTrophy)} <b>${fmt(u.trophy || 0)}</b>`;
+  if (!d){ $('us-list').innerHTML = `<div class="empty">${esc(o.wait)}</div>`; return }
+  if (d.error){ $('us-list').innerHTML = `<div class="empty">${esc(d.error)}</div>`; return }
+  if (!d.user){ $('us-list').innerHTML = `<div class="empty">${esc(o.gone)}</div>`; return }
+  const sh = d.show;
+  let h = '<div class="ui">';
+  if (sh){
+    const wr = sh.battles ? Math.round(sh.wins / sh.battles * 1000) / 10 : null;
+    h += `<div class="ui-h">${esc(o.recH)}</div><div class="ui-kpi">
+      <div><small>${esc(o.mainTank)}</small><b>${esc(tName(sh.tank))}</b></div>
+      <div><small>${esc(o.tankTrophy)}</small><b>${fmt(sh.tank_trophy || 0)}</b></div>
+      <div><small>${esc(o.battles)}</small><b>${fmt(sh.battles || 0)}</b></div>
+      <div><small>${esc(o.winRate)}</small><b>${wr === null ? '—' : wr.toLocaleString(L) + '%'}</b></div>
+      <div><small>${esc(o.kills)}</small><b>${fmt(sh.kills || 0)}</b></div></div>
+      ${sh.updated ? `<div class="ui-note">${esc(o.recAt(uDate(sh.updated)))}</div>` : ''}`;
+  } else h += `<div class="ui-h">${esc(o.recH)}</div><div class="ui-note">${u.tank ? esc(tName(u.tank)) + ' · ' : ''}${esc(o.noRec)}</div>`;
+  if (d.tanks && d.tanks.length) h += `<div class="ui-h">${esc(o.seen)}</div><div class="ui-tags">${d.tanks.map(t => `<span>${esc(tName(t.tank))}</span>`).join('')}</div>`;
+  if (u.past && u.past.length) h += `<div class="ui-h">${esc(o.past)}</div><div class="ui-tags">${u.past.map(n => `<span>${esc(n)}</span>`).join('')}</div>`;
+  h += '</div>';
+  const c = d.clan;
+  if (!c) h += `<div class="ui-club"><div class="ui-h">${esc(o.club)}</div><div class="ui-note">${esc(o.noClub)}</div></div>`;
+  else {
+    const sub = [c.size ? S.members(fmt(c.size)) : '', c.total_trophy ? `${S.total} ${fmt(c.total_trophy)}` : '', c.rank ? o.clubRank(fmt(c.rank)) : ''].filter(Boolean).map(esc).join(' · ');
+    h += `<div class="ui-club"><div class="ui-h">${esc(o.club)}</div><div class="cn">${esc(c.name || '')}</div><div class="cs">${sub}${langTag(c.langue)}</div>${c.seen_at ? `<div class="ui-note">${esc(o.listAt(uDate(c.seen_at)))}</div>` : ''}</div>`;
+    const ms = c.members || [];
+    if (!ms.length) h += `<div class="empty">${esc(o.noMembers)}</div>`;
+    else h += `<div class="row m head" aria-hidden="true"><div class="rk">#</div><div>${esc(S.hName)}</div><div style="text-align:right">${esc(S.hTrophy)}</div></div>` +
+      ms.map((m, k) => {
+        const role = m.role > 0 ? `<em class="role r${m.role}">${esc(S.roles[m.role] || '')}</em>` : '';
+        const gr = m.rank ? `<em class="gr">${esc(S.inRank(fmt(m.rank)))}</em>` : '';
+        const on = m.state && m.state !== 'offline' ? `<span class="ost ${m.state}">${esc(o.st[m.state] || '')}</span>` : '';
+        const bot = m.bot ? `<em class="role">${esc(o.bot)}</em>` : '';
+        return `<div class="row m${m.me ? ' me' : ''}"><div class="rk">${k + 1}</div><div class="n"><span title="${esc(m.username || '')}">${esc(m.username || '—')}</span>${role}${bot}${gr}${on}</div><div class="t">${fmt(m.trophy || 0)}</div></div>`;
+      }).join('');
+  }
+  $('us-list').innerHTML = h;
+}
+async function openUser(rank){
+  uRank = rank; UD = null; const my = ++uReq;
+  drawUser();
+  $('usr').hidden = false; document.body.style.overflow = 'hidden'; $('us-list').scrollTop = 0;
+  try{ if (!(history.state && history.state.usr)) history.pushState({usr: 1}, '') }catch(e){}
+  $('us-x').focus({preventScroll: true});
+  try{
+    const r = await fetch(OAPI + '/pub/online/user?rank=' + rank, {headers:{'X-Online-Token': otok() || ''}});
+    if (r.status === 401){ store('otok'); OD = null; closeUser(); oLang(); setView('users'); pwOpen(); return }
+    const d = await r.json();
+    if (my === uReq) UD = d;
+  }catch(e){ if (my === uReq) UD = {error: OS().fail} }
+  if (my === uReq) drawUser();
+}
+function hideUser(){ uRank = 0; $('usr').hidden = true; document.body.style.overflow = '' }
+function closeUser(){ if (history.state && history.state.usr) history.back(); else hideUser() }
+window.addEventListener('popstate', () => { if (uRank) hideUser() });
+$('usr').onclick = e => { if (e.target.closest('[data-uclose]')) closeUser() };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && uRank) closeUser() });
 
 applyLang(pickLang());
 
