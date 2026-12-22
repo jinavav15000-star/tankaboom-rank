@@ -8,13 +8,18 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="탱크어붐 유저·클럽 랭킹">
 <meta property="og:description" content="트로피 순 유저 랭킹과 클럽 랭킹을 한 페이지에서. 이름 검색, 한국어 클럽 모아 보기, 매시간 갱신.">
+<meta property="og:url" content="https://tankaboom-rank.onrender.com/">
+<meta property="og:image" content="https://tankaboom-rank.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5a524">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23f5a524'/><path d='M18 44h28l-3-10H21zM24 34l2-8h12l2 8M32 26V16' stroke='%23161a22' stroke-width='5' fill='none' stroke-linejoin='round' stroke-linecap='round'/></svg>">
 <style>
 :root{
   --bg:#f4f5f7; --panel:#ffffff; --ink:#151922; --sub:#5f6776; --line:#e3e6eb; --soft:#eef0f3;
   --accent:#e08c00; --accent-ink:#151922; --accent-bg:#fff4dc;
-  --gold:#d9a400; --silver:#8d98a7; --bronze:#b8733d;
+  --gold:#d9a400; --silver:#8d98a7; --bronze:#c98650;
   --ko:#2f6fde;
 }
 @media (prefers-color-scheme: dark){
@@ -54,7 +59,7 @@ h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);displa
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .rk{font-weight:700;font-variant-numeric:tabular-nums;color:var(--sub);text-align:center}
-.rk.r1,.rk.r2,.rk.r3{color:#fff;border-radius:8px;padding:3px 0}
+.rk.r1,.rk.r2,.rk.r3{color:#151922;border-radius:8px;padding:3px 0}
 .rk.r1{background:var(--gold)} .rk.r2{background:var(--silver)} .rk.r3{background:var(--bronze)}
 .nm{min-width:0}
 .nm .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -212,7 +217,7 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   <div class="tools">
     <div class="search">
-      <input id="q" type="search" autocomplete="off" enterkeyhint="search">
+      <input id="q" type="search" aria-label="유저 또는 클럽 이름 검색" autocomplete="off" enterkeyhint="search">
       <button id="qx">×</button>
     </div>
     <div class="chips" id="chips"></div>
@@ -548,6 +553,7 @@ function applyLang(l){
   $('flabel').textContent = S.club;
   $('fx').textContent = S.showAll;
   $('q').placeholder = view === 'users' ? S.phUsers : S.phClubs;
+  $('q').setAttribute('aria-label', S.phUsers);
   if (!D){ if ($('loading')) $('loading').textContent = S.loading; $('meta').textContent = S.loading; return }
   const [m1, m2] = S.updated(esc(when(D.at)), esc(ago(D.at))).split(' · ');
   $('meta').innerHTML = m2 ? `${m1}<span class="sep"> · </span><span class="m2">${m2}</span>` : m1;
@@ -648,6 +654,7 @@ async function oTick(first){
   try{
     const r = await fetch(OAPI + '/pub/online', {headers:{'X-Online-Token': otok() || ''}});
     if (r.status === 401){ store('otok'); OD = null; oLang(); setView('users'); pwOpen(); return }
+    if (!r.ok) throw new Error(r.status);   // 서버 오류면 '확인 중…'에 멈추지 않고 연결 실패라고 알린다
     OD = await r.json();
   }catch(e){ OD = {...(OD || {}), paused:'error'} }
   finally{ oBusy = false }
@@ -796,6 +803,7 @@ async function openUser(rank){
   try{
     const r = await fetch(OAPI + '/pub/online/user?rank=' + rank, {headers:{'X-Online-Token': otok() || ''}});
     if (r.status === 401){ store('otok'); OD = null; closeUser(); oLang(); setView('users'); pwOpen(); return }
+    if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     if (my === uReq) UD = d;
   }catch(e){ if (my === uReq) UD = {error: OS().fail} }
