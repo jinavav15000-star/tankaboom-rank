@@ -571,7 +571,29 @@ $('t-online').onclick = () => setView('online');
 $('t-status').onclick = () => setView('status');
 
 // ---- 12-19 비밀번호 메뉴: 랭킹 500위 안 유저의 지금 접속 상태(5초마다). 비밀번호는 서버가 확인한다 ----
-const OAPI = load('oapi') || 'https://jinavav15000-star--tabstats-web.us-east.modal.run';   // oapi: 로컬 시험용
+// 서버 주소는 옮길 때마다 바뀌어 server.json에서 읽는다(2027-01-01). 정해 둔 곳의 https 주소만 쓴다. oapi: 로컬 시험용
+const RAW_SRV = 'https://raw.githubusercontent.com/jinavav15000-star/tankaboom-rank/main/server.json';
+const SRV_OK = /^https:\/\/[a-z0-9.-]+\.(trycloudflare\.com|serv00\.net)$/;
+let srvUrl = '', srvAt = 0;
+async function oapi(fresh){
+  const local = load('oapi'); if (local) return local;
+  if (!srvUrl || (fresh && Date.now() - srvAt > 30000)){
+    srvAt = Date.now();
+    const r = await fetch(RAW_SRV + '?t=' + Math.floor(Date.now() / 30000), {cache: 'no-store'});
+    const u = r.ok ? (await r.json()).url : '';
+    if (SRV_OK.test(u)) srvUrl = u;
+    if (!srvUrl) throw new Error('server');
+  }
+  return srvUrl;
+}
+// 연결이 안 되면 주소가 바뀌었는지 한 번 다시 보고 새 주소로 다시 부른다
+async function oFetch(path, opt){
+  const base = await oapi();
+  const again = async () => { const b = await oapi(true); return b === base ? null : fetch(b + path, opt) };
+  let r;
+  try{ r = await fetch(base + path, opt) }catch(e){ r = await again(); if (!r) throw e; return r }
+  return r.status >= 500 ? (await again()) || r : r;
+}
 const O = {
   ko: {btn:'온라인 메뉴', title:'온라인 메뉴', desc:'비밀번호를 넣으면 랭킹 500위 안 유저의 지금 접속 상태를 볼 수 있습니다.',
     ok:'확인', cancel:'닫기', wrong:'비밀번호가 맞지 않습니다.', locked:'여러 번 틀려 잠시 잠겼습니다. 10분쯤 뒤 다시 시도하세요.', fail:'서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.',
@@ -639,7 +661,7 @@ $('pw-form').onsubmit = async e => {
   const pw = $('pw-in').value.trim(); if (!pw) return;
   $('pw-go').disabled = true; $('pw-err').textContent = '';
   try{
-    const r = await fetch(OAPI + '/pub/online/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pw})});
+    const r = await oFetch('/pub/online/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pw})});
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.token){ store('otok', d.token); oLang(); pwClose(); setView('online'); }
     else $('pw-err').textContent = r.status === 429 ? o.locked : r.status === 401 ? o.wrong : o.fail;
@@ -652,7 +674,7 @@ async function oTick(first){
   if (!first && (document.visibilityState !== 'visible' || idle)) return oRender();
   if (oBusy) return; oBusy = true;
   try{
-    const r = await fetch(OAPI + '/pub/online', {headers:{'X-Online-Token': otok() || ''}});
+    const r = await oFetch('/pub/online', {headers:{'X-Online-Token': otok() || ''}});
     if (r.status === 401){ store('otok'); OD = null; oLang(); setView('users'); pwOpen(); return }
     if (!r.ok) throw new Error(r.status);   // 서버 오류면 '확인 중…'에 멈추지 않고 연결 실패라고 알린다
     OD = await r.json();
@@ -801,7 +823,7 @@ async function openUser(rank){
   try{ if (!(history.state && history.state.usr)) history.pushState({usr: 1}, '') }catch(e){}
   $('us-x').focus({preventScroll: true});
   try{
-    const r = await fetch(OAPI + '/pub/online/user?rank=' + rank, {headers:{'X-Online-Token': otok() || ''}});
+    const r = await oFetch('/pub/online/user?rank=' + rank, {headers:{'X-Online-Token': otok() || ''}});
     if (r.status === 401){ store('otok'); OD = null; closeUser(); oLang(); setView('users'); pwOpen(); return }
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
