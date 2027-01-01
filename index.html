@@ -76,6 +76,7 @@ h1 .dot{width:10px;height:10px;border-radius:3px;background:var(--accent);displa
 .row.head .rk{background:none}
 .note{font-size:13px;color:var(--sub);margin:-4px 2px 10px}
 .note b{color:var(--ink)}
+.season{font-size:15px;line-height:1.5;background:var(--accent-bg);border-radius:10px;padding:10px 12px;margin-bottom:12px;word-break:keep-all;overflow-wrap:anywhere}
 .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 .val small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
 .lang{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--soft);color:var(--sub);margin-left:6px;vertical-align:1px}
@@ -168,6 +169,7 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ost.offline{border-style:dashed;opacity:.8}
 .row.off{opacity:.55}
 .osum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--sub);margin:0 2px 10px}
+.osum[hidden]{display:none}
 .osum b{color:var(--ink)}
 .osum .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f9d5b;margin-right:5px;vertical-align:1px}
 .osum .live.stop{background:var(--sub)}
@@ -222,6 +224,7 @@ h1 #h1t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     </div>
     <div class="chips" id="chips"></div>
   </div>
+  <div class="season" id="season" hidden></div>
   <div class="note" id="note"></div>
   <div class="filter" id="filter"><span id="flabel">클럽</span><b id="fname"></b><button id="fx">전체 보기</button></div>
 
@@ -409,6 +412,24 @@ const EXTRA = {
   tr:{roles:["Üye", "Kıdemli", "Lider Yardımcısı", "Kulüp Lideri"], close:'Kapat', inRank:r => `Genel #${r}`, noKnown:'Bilinen üye yok.'},
 };
 Object.keys(EXTRA).forEach(k => Object.assign(T[k], EXTRA[k]));
+// 매달 1일 18시(한국, 09시 UTC)에 시즌이 바뀌며 트로피가 깎이는데, 그 뒤 접속한 유저부터 적용된다.
+// 12월 기록에서 3일쯤 지나 안정되어, 자료 시각이 초기화 뒤 4일 안일 때만 알린다(2027-01-01).
+const SEASON = {
+  "ko": "새 시즌이 시작되어 트로피 일부가 깎였습니다. 아직 게임에 접속하지 않은 유저는 지난 시즌 트로피로 보입니다.",
+  "en": "A new season has started and some trophies were reduced. Players who have not logged in yet still show last season’s trophies.",
+  "ja": "新シーズンが始まり、トロフィーの一部が減りました。まだゲームにログインしていないプレイヤーは、前シーズンのトロフィーで表示されます。",
+  "zh-Hans": "新赛季已开始，部分奖杯被扣除。尚未登录游戏的玩家仍显示上赛季的奖杯。",
+  "zh-Hant": "新賽季已開始，部分獎盃被扣除。尚未登入遊戲的玩家仍顯示上賽季的獎盃。",
+  "ru": "Начался новый сезон, часть трофеев списана. У игроков, которые ещё не заходили в игру, показаны трофеи прошлого сезона.",
+  "es": "Ha empezado una nueva temporada y se ha descontado parte de los trofeos. Quienes aún no han entrado al juego aparecen con los trofeos de la temporada pasada.",
+  "fr": "Une nouvelle saison a commencé et une partie des trophées a été retirée. Les joueurs qui ne se sont pas encore connectés affichent leurs trophées de la saison passée.",
+  "de": "Eine neue Saison hat begonnen und ein Teil der Trophäen wurde abgezogen. Wer sich noch nicht eingeloggt hat, wird mit den Trophäen der letzten Saison angezeigt.",
+  "tr": "Yeni sezon başladı ve kupaların bir kısmı düşürüldü. Henüz oyuna girmemiş oyuncular geçen sezonun kupalarıyla görünür."
+};
+function newSeason(at){
+  const d = new Date(at * 1000), gap = at * 1000 - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1, 9);
+  return gap >= 0 && gap < 4 * 864e5;
+}
 const LANGS = ['ko', 'en', 'ja', 'zh-Hans', 'zh-Hant', 'ru', 'es', 'fr', 'de', 'tr'];
 const PAGE = 100;
 const $ = id => document.getElementById(id);
@@ -502,6 +523,7 @@ function render(){
   $('more').textContent = S.more(fmt(Math.min(PAGE, list.length - shown)), isU);
   $('qx').style.display = $('q').value ? 'block' : 'none';
   $('note').style.display = isU ? 'block' : 'none';
+  $('season').hidden = !(isU && newSeason(D.at));
   const f = isU && club >= 0;
   $('filter').style.display = f ? 'flex' : 'none';
   if (f) $('fname').textContent = D.clubs[club][1];
@@ -518,7 +540,7 @@ function setView(v){
   const on = v === 'online' || v === 'status';
   document.querySelector('.tools').style.display = on ? 'none' : '';
   $('osum').hidden = !on;
-  if (on){ store('tab', v); $('note').style.display = 'none'; $('filter').style.display = 'none'; $('count').textContent = ''; $('more').hidden = true; oRender(); oTick(true); return }
+  if (on){ store('tab', v); $('note').style.display = 'none'; $('season').hidden = true; $('filter').style.display = 'none'; $('count').textContent = ''; $('more').hidden = true; oRender(); oTick(true); return }
   $('q').placeholder = v === 'users' ? S.phUsers : S.phClubs;
   store('tab', v);
   renderChips(); render();
@@ -560,6 +582,7 @@ function applyLang(l){
   $('n-users').textContent = S.minT(fmt(D.min_trophy));
   $('n-clubs').textContent = fmt(D.clubs.length);
   $('note').innerHTML = S.note(fmt(D.min_trophy));
+  $('season').textContent = SEASON[l];
   renderChips(); render(); drawSheet(); drawUser();
 }
 
