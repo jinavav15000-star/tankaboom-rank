@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TAB 전적통계 열기</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#f6f2ea,#14130f);color:light-dark(#2a251d,#ece7dd);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;word-break:keep-all}
+main{padding:24px;max-width:420px;text-align:center}
+button{display:none;margin:16px auto 0;padding:12px 22px;border:0;border-radius:10px;background:#f08a3c;color:#1b1206;font:700 16px inherit;cursor:pointer}
+</style></head><body><main><p id="m" role="status">통계 사이트를 여는 중입니다.</p><button id="b">다시 열기</button></main>
+<script>
+// 통계 사이트의 고정 주소. 서버 주소는 옮길 때마다 바뀌므로 server.json에서 지금 주소를 읽어 넘겨준다. 뒤의 #메뉴도 그대로 넘긴다.
+const OK = /^https:\/\/[a-z0-9.-]+\.(trycloudflare\.com|serv00\.net)$/;
+const SRC = ['https://raw.githubusercontent.com/jinavav15000-star/tankaboom-rank/main/server.json', './server.json'];
+const m = document.getElementById('m'), b = document.getElementById('b');
+async function open_() {
+  b.style.display = 'none'; m.textContent = '통계 사이트를 여는 중입니다.';
+  const seen = [];
+  for (const s of SRC) {
+    try {
+      const u = String((await (await fetch(s + '?t=' + Date.now(), {cache: 'no-store'})).json()).url || '').replace(/\/$/, '');
+      if (!OK.test(u) || seen.includes(u)) continue;
+      seen.push(u);
+      await fetch(u + '/api/ping', {mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(12000)});
+      location.replace(u + '/' + location.hash);
+      return;
+    } catch (e) { /* 다음 주소를 본다 */ }
+  }
+  m.textContent = '통계 서버에 연결되지 않습니다. 맥이 꺼져 있거나 잠들었을 수 있습니다. 맥을 켠 뒤 몇 분 지나서 다시 열어 주세요.';
+  b.style.display = 'block';
+}
+b.onclick = open_;
+open_();
+</script></body></html>
